@@ -27,3 +27,15 @@ _Run after extension changes. Mock mode spends no credits._
 | 13 | On a finished Zara item, press **Other photos** and pick a shot of just the garment | The card is replaced by one using that photo, and it renders. |
 | 14 | **Pin to compare** on 2–3 finished items, then **Compare side by side** | A new tab shows them in columns, each with the AI-generated label. **Unpin** removes a column. With 3 pinned, the others can't be pinned. |
 | 15 | Press **Try on** on a product you haven't tried yet, then close the side panel with the **×** at its top right. Keep browsing for about 40 s. | The FitCheck icon in Chrome's toolbar (top right; pin it from the puzzle-piece menu if it's hidden) shows a small **1**: the try-on finished while the panel was closed. Click the icon: the panel opens and the **1** disappears. (40 s because, with the panel closed, FitCheck checks every 30 s.) |
+
+## Live smoke test (Day 5): spends real credits
+
+Budget: **4 credits**, one try-on per store. The owner access code in `web/.env.local` grants exactly 4 live try-ons, so a fifth attempt is refused instead of charged. Failed try-ons are refunded by Clothsy.
+
+1. Run `web/supabase/migrations/0002_judge_codes.sql` in the Supabase SQL Editor (once).
+2. Start the API in live mode: `CLOTHSY_MODE=live pnpm dev:web`.
+3. `pnpm --filter extension build`, reload FitCheck in `chrome://extensions` (version **0.5.0**), reload the store tabs.
+4. In the panel, **Remove** the old mock cards (a second **Try on** on a product that already has a card is ignored).
+5. Open **Have an access code?** at the bottom of the panel and enter the owner code. The header shows **Live · 4 left**.
+6. On one product page per store (Zara, H&M, Myntra, Uniqlo), press **Try on** once and wait for the result (Clothsy says most finish in under 30 s). Don't press **Retry** or **Other photos** during the test.
+7. Afterwards: `pnpm --filter web latency` (timings per store) and `pnpm --filter web check:clothsy` (should show 16 credits left).
