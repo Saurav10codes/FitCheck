@@ -34,15 +34,27 @@ What a failure means:
 - Supabase project: done. Put its Project URL and secret key in `web/.env.local` (see `web/.env.example`) before Day 2.
 - Vercel and GitHub: not needed until the first deploy on Day 7.
 
-## Report back
+## Results (Dec 20): all go
 
-On one product page per store, press **Copy report** in the panel and paste the four reports into the chat, with the output of (d). Or fill in this table:
-
-| Store | (a) panel | (b) images OK | (c) JSON-LD product | (c) stale after navigation | Notes |
+| Store | (a) panel | (b) image fetch + JPEG | (c) JSON-LD Product | Price in JSON-LD | Product images found in |
 |---|---|---|---|---|---|
-| Zara | | | | | |
-| H&M | | | | | |
-| Myntra | | | | | |
-| Uniqlo | | | | | |
+| Zara | ✓ | ✓ 3/3, ~800 ms, 1920×2880 → 1067×1600, ≤193 KB | ✓ name, SKU, 9 images | ✗ | JSON-LD |
+| H&M | ✓ | ✓ 3/3, 580–990 ms, up to 2160×3240 → 1067×1600 | ✓ name, SKU, **no images** | ✗ | og:image + gallery `<img>` |
+| Myntra | ✓ | ✓ 3/3, ~700 ms, 1080×1440 kept as is | ✓ name, SKU, price, 1 image | ✓ INR | JSON-LD |
+| Uniqlo | ✓ | not run (same pattern expected: plain JPEG CDN) | ✓ name, SKU, 2 "sub" images | ✗ | og:image (selected colour) |
 
-(d) credits: **20, scope `account`** (checked Dec 20; shared with the Clothsy Playground) · (e) side panel / background: ___
+- **(d) Clothsy key:** works, **20 credits**, `scope: account` (shared with the Clothsy Playground).
+- **(e) API without CORS headers:** ✓ from the side panel (44–84 ms) and the background (70–110 ms). No CORS setup needed.
+- **Every image request:** HTTP 200, `image/jpeg`, no redirects, from the shopper's browser.
+- **Confirmed hosts:** pages on `www.zara.com`, `www2.hm.com`, `www.myntra.com`, `www.uniqlo.com`; images on `static.zara.net`, `image.hm.com`, `assets.myntassets.com`, `image.uniqlo.com`. Narrow the wildcard permissions to these before the release zip.
+- **Stale JSON-LD after in-page navigation:** not measured. It isn't needed, because of the SKU rule below.
+
+## Findings for the store adapters (Day 3–4)
+
+1. **Detect product pages by a JSON-LD Product, not og:type.** All four product pages had one, and the category, search and home pages had none. H&M and Myntra product pages say `og:type: website`. Show the Try on button only when a Product is present.
+2. **The URL always contains the JSON-LD SKU**, which catches stale data after in-page navigation. Zara: `-p03046272.html` ↔ `03046272`. H&M: `productpage.1232584036.html` starts with `1232584`. Myntra: `/32262367/buy` ↔ `32262367`. Uniqlo: `/products/E487603-000/` ↔ `E487603-000`. If the SKU isn't in the URL, wait and rescan.
+3. **og:image is only trustworthy on product pages.** Elsewhere it was a logo, a cookie-banner logo, or H&M's "down for maintenance" image.
+4. **Choose the garment image per store.** Zara: JSON-LD images. H&M: og:image, then the gallery. Myntra: the JSON-LD image. Uniqlo: og:image, which matches the selected colour (`colorDisplayCode`), ahead of JSON-LD "sub" shots.
+5. **De-duplicate size variants of one image.** Strip `imwidth`, `w`, `ts` and Myntra's `h_…,w_…` transform segments before comparing URLs. H&M listed the same photo at 1260 and 2160 px, and Myntra's og:image was a re-cropped copy of the JSON-LD image.
+6. **Drop site assets.** `constant.myntassets.com` serves banners, not products.
+7. **Read price (and colour) from the page for Zara, H&M and Uniqlo.** Their JSON-LD has none.

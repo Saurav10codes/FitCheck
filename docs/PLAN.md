@@ -92,7 +92,7 @@ Side panel + compare page (React)
    - Then `POST /install`, then `POST /person`.
 2. **Detect:**
    - The adapter returns `{store, productId, color, title, price, currency, images[], snippets[]}`.
-   - Extraction order: JSON-LD, then OpenGraph, then per-store selectors.
+   - Extraction order: JSON-LD, then OpenGraph, then per-store selectors. Per-store rules from the Day 1 spikes: [day1-spikes.md](day1-spikes.md#findings-for-the-store-adapters-day-34).
    - Re-scan when the URL changes (href poll + debounced MutationObserver).
    - Take the largest `srcset` candidate and ignore images under 500 px. The user can pick the garment shot from the gallery strip.
    - Other sites: a toolbar click grants `activeTab` and runs generic extraction. The last resort is a screenshot crop (`captureVisibleTab`).
