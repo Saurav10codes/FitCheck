@@ -63,6 +63,16 @@ describe('runTryOn', () => {
     expect(deps.fetchGarment).not.toHaveBeenCalled();
   });
 
+  it('uses a separate garment key when the shopper picks another photo of the item', async () => {
+    const { deps, start } = setup([new ApiError(409, 'GARMENT_EXPIRED', 'upload it'), pending]);
+    const other = 'https://static.zara.net/jacket-a1.jpg';
+    const item = await runTryOn(deps, { ...product, images: [...product.images, other] }, other);
+    expect(item.garmentKey).toMatch(/^zara:03046272:800\.[0-9a-f]{8}$/);
+    expect(item.imageUrl).toBe(other);
+    expect(deps.fetchGarment).toHaveBeenCalledWith(other);
+    expect(start).toHaveBeenLastCalledWith('fc_token', expect.objectContaining({ garmentKey: item.garmentKey }));
+  });
+
   it('re-uploads the on-device photo when Clothsy’s copy expired, then the garment', async () => {
     const { deps } = setup([
       new ApiError(409, 'PERSON_EXPIRED', 'again'),

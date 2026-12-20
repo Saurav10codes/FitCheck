@@ -3,6 +3,7 @@ import {
   dedupeCandidates,
   findJsonLdProducts,
   type ImageCandidate,
+  imageIdentity,
   type JsonLdProduct,
   readOpenGraph,
   storeFromHost,
@@ -58,6 +59,20 @@ export function detectProduct(doc: Document, pageUrl: string): Product | null {
       ordered = [...fromOg, ...gallery];
       break;
     }
+    case 'uniqlo': {
+      // The URL carries the selected colour (colorDisplayCode=39) and image names contain it
+      // (ingoods_39_487603_3x4.jpg). Prefer those, so a colour switch never keeps the old colour's photo.
+      color = url.searchParams.get('colorDisplayCode') ?? undefined;
+      const number = /\d{6}/.exec(product.sku)?.[0];
+      const all = [...fromOg, ...fromJsonLd, ...gallery];
+      const inColour = (c: ImageCandidate | null) => !!c && !!color && !!number && c.url.includes(`_${color}_${number}`);
+      ordered = [...all.filter(inColour), ...all.filter((c) => !inColour(c))];
+      break;
+    }
+    case 'myntra':
+      // Every colour has its own product id, and JSON-LD carries the main photo and the price.
+      ordered = [...fromJsonLd, ...fromOg, ...gallery];
+      break;
     default:
       ordered = [...fromJsonLd, ...fromOg, ...gallery];
   }
@@ -101,6 +116,25 @@ function price(product: JsonLdProduct, og: Record<string, string>): { price?: st
 function storeNameFromHost(hostname: string): string {
   const name = hostname.replace(/^www\d*\./, '').split('.')[0] ?? 'store';
   return name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'store';
+}
+
+/**
+ * The cache key for trying on `product` with one of its photos. The default photo uses the product key;
+ * any other photo gets its own key, so the server never mixes up results from different photos.
+ */
+export function garmentKeyFor(product: Product, imageUrl: string): string {
+  if (imageUrl === product.images[0]) return product.garmentKey;
+  const photo = fnv1a(imageIdentity(imageUrl));
+  return product.color ? `${product.garmentKey}.${photo}` : `${product.garmentKey}:img.${photo}`;
+}
+
+function fnv1a(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
 function garmentKey(store: string, productId: string, color?: string): string {

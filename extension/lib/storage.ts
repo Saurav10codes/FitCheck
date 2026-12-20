@@ -30,10 +30,16 @@ export interface RailItem {
   latencyMs?: number;
   errorCode?: string;
   message?: string;
+  /** The shopper has seen this result in the panel (drives the toolbar badge). */
+  seen?: boolean;
 }
+
+/** Most items the compare page shows side by side. */
+export const MAX_PINS = 3;
 
 const SESSION_KEY = 'session';
 const PERSON_KEY = 'person';
+const PINS_KEY = 'pins';
 const ITEM_PREFIX = 'item:';
 
 const get = async <T>(key: string): Promise<T | undefined> => (await browser.storage.local.get(key))[key] as T | undefined;
@@ -44,6 +50,10 @@ export const storage = {
   getPerson: () => get<Person>(PERSON_KEY),
   setPerson: (person: Person) => browser.storage.local.set({ [PERSON_KEY]: person }),
   removePerson: () => browser.storage.local.remove(PERSON_KEY),
+
+  // Pins live apart from items: re-running a try-on rewrites its item but must not unpin it.
+  getPins: async () => (await get<string[]>(PINS_KEY)) ?? [],
+  setPins: (garmentKeys: string[]) => browser.storage.local.set({ [PINS_KEY]: garmentKeys.slice(0, MAX_PINS) }),
 
   getItem: (garmentKey: string) => get<RailItem>(ITEM_PREFIX + garmentKey),
   // One key per item, so the background and the panel never overwrite each other's items.

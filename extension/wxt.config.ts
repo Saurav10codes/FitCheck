@@ -17,7 +17,7 @@ export default defineConfig({
   manifest: {
     name: 'FitCheck',
     description: 'Try on across stores, decide in one place.',
-    permissions: ['sidePanel', 'storage'],
+    permissions: ['sidePanel', 'storage', 'alarms'],
     host_permissions: [...STORE_AND_CDN_HOSTS, `${API_BASE_URL}/*`],
     // The toolbar icon opens the side panel (fallback for the in-page button).
     action: { default_title: 'Open FitCheck' },

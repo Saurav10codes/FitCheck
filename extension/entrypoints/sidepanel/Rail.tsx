@@ -1,20 +1,23 @@
 import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useState } from 'react';
-import type { Person, RailItem } from '@/lib/storage';
+import { formatPrice, storeName } from '@/lib/format';
+import { MAX_PINS, type Person, type RailItem } from '@/lib/storage';
 
 interface RailProps {
   items: RailItem[];
+  pins: string[];
   person: Person;
   me?: MeResponse;
   onRetry(item: RailItem): void;
   onCheckAgain(item: RailItem): void;
+  onUseImage(item: RailItem, imageUrl: string): void;
+  onTogglePin(item: RailItem): void;
+  onCompare(): void;
   onRemove(item: RailItem): void;
   onChangePhoto(): void;
 }
 
-const STORE_NAMES: Record<string, string> = { zara: 'Zara', hm: 'H&M', myntra: 'Myntra', uniqlo: 'Uniqlo' };
-
-export function Rail({ items, person, me, onRetry, onCheckAgain, onRemove, onChangePhoto }: RailProps) {
+export function Rail({ items, pins, person, me, onCompare, onChangePhoto, ...actions }: RailProps) {
   const [now, setNow] = useState(Date.now());
   const rendering = items.some((item) => item.status === 'pending' || item.status === 'preparing');
   useEffect(() => {
@@ -41,6 +44,17 @@ export function Rail({ items, person, me, onRetry, onCheckAgain, onRemove, onCha
         </button>
       </header>
 
+      {pins.length > 0 && (
+        <div className="compare-bar">
+          <span>
+            {pins.length} of {MAX_PINS} pinned
+          </span>
+          <button type="button" className="primary" disabled={pins.length < 2} onClick={onCompare}>
+            Compare side by side
+          </button>
+        </div>
+      )}
+
       {items.length === 0 ? (
         <p className="empty">Open a product on Zara, H&amp;M, Myntra or Uniqlo and press Try on.</p>
       ) : (
@@ -50,9 +64,9 @@ export function Rail({ items, person, me, onRetry, onCheckAgain, onRemove, onCha
               key={item.garmentKey}
               item={item}
               now={now}
-              onRetry={() => onRetry(item)}
-              onCheckAgain={() => onCheckAgain(item)}
-              onRemove={() => onRemove(item)}
+              pinned={pins.includes(item.garmentKey)}
+              pinsFull={pins.length >= MAX_PINS}
+              {...actions}
             />
           ))}
         </ul>
@@ -63,22 +77,19 @@ export function Rail({ items, person, me, onRetry, onCheckAgain, onRemove, onCha
   );
 }
 
-function ItemCard({
-  item,
-  now,
-  onRetry,
-  onCheckAgain,
-  onRemove,
-}: {
+interface ItemCardProps extends Pick<RailProps, 'onRetry' | 'onCheckAgain' | 'onUseImage' | 'onTogglePin' | 'onRemove'> {
   item: RailItem;
   now: number;
-  onRetry(): void;
-  onCheckAgain(): void;
-  onRemove(): void;
-}) {
+  pinned: boolean;
+  pinsFull: boolean;
+}
+
+function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseImage, onTogglePin, onRemove }: ItemCardProps) {
+  const [picking, setPicking] = useState(false);
   const { product } = item;
   const done = item.status === 'success' && !!item.resultUrl;
   const broken = item.status === 'error' || item.status === 'failed';
+  const rendering = item.status === 'pending' || item.status === 'preparing';
   const seconds = Math.max(0, Math.round((now - item.addedAt) / 1000));
   const overlay = {
     'needs-photo': 'Waiting for your photo',
@@ -90,7 +101,7 @@ function ItemCard({
   }[item.status];
 
   return (
-    <li className={`card ${item.status}`}>
+    <li className={`card ${item.status}${pinned ? ' pinned' : ''}`}>
       <div className="frame">
         {done ? (
           <>
@@ -101,16 +112,14 @@ function ItemCard({
         ) : (
           <>
             <img className="garment" src={item.imageUrl} alt={product.title} />
-            <div className={`overlay ${item.status === 'pending' || item.status === 'preparing' ? 'busy' : ''}`}>
-              {overlay}
-            </div>
+            <div className={`overlay${rendering ? ' busy' : ''}`}>{overlay}</div>
           </>
         )}
       </div>
       <div className="info">
         <p className="title">{product.title}</p>
         <p className="muted">
-          {STORE_NAMES[product.store] ?? product.store}
+          {storeName(product.store)}
           {product.price ? ` · ${formatPrice(product.price, product.currency)}` : ''}
         </p>
         {done && (
@@ -124,35 +133,63 @@ function ItemCard({
         )}
         {broken && <p className="error small">{item.message}</p>}
         <div className="actions">
-          <a href={product.url} target="_blank" rel="noreferrer">
-            Open product
-          </a>
+          {done && (
+            <button
+              type="button"
+              className={pinned ? 'pin on' : 'pin'}
+              aria-pressed={pinned}
+              disabled={!pinned && pinsFull}
+              title={!pinned && pinsFull ? `Unpin one first (${MAX_PINS} at most)` : undefined}
+              onClick={() => onTogglePin(item)}
+            >
+              {pinned ? 'Pinned' : 'Pin to compare'}
+            </button>
+          )}
           {item.errorCode === 'TIMEOUT' ? (
-            <button type="button" onClick={onCheckAgain}>
+            <button type="button" onClick={() => onCheckAgain(item)}>
               Check again
             </button>
           ) : (
             broken && (
-              <button type="button" onClick={onRetry}>
+              <button type="button" onClick={() => onRetry(item)}>
                 Retry
               </button>
             )
           )}
-          <button type="button" className="link" onClick={onRemove}>
+          <a href={product.url} target="_blank" rel="noreferrer">
+            Open product
+          </a>
+          {product.images.length > 1 && !rendering && (
+            <button type="button" className="link" aria-expanded={picking} onClick={() => setPicking(!picking)}>
+              Other photos
+            </button>
+          )}
+          <button type="button" className="link" onClick={() => onRemove(item)}>
             Remove
           </button>
         </div>
       </div>
+      {picking && (
+        <div className="picker">
+          <p className="muted small">A clean shot of just the item works best. Each new photo is a new try-on.</p>
+          <div className="thumbs">
+            {product.images.slice(0, 8).map((url) => (
+              <button
+                type="button"
+                key={url}
+                className={url === item.imageUrl ? 'thumb current' : 'thumb'}
+                aria-label={url === item.imageUrl ? 'Current photo' : 'Try on with this photo'}
+                onClick={() => {
+                  setPicking(false);
+                  onUseImage(item, url);
+                }}
+              >
+                <img src={url} alt="" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </li>
   );
-}
-
-function formatPrice(amount: string, currency?: string): string {
-  const value = Number(amount);
-  if (!currency || Number.isNaN(value)) return currency ? `${amount} ${currency}` : amount;
-  try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(value);
-  } catch {
-    return `${amount} ${currency}`;
-  }
 }

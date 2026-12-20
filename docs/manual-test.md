@@ -22,4 +22,8 @@ _Run after extension changes. Mock mode spends no credits._
 | 8 | On Zara, go to another product without reloading (for example "you may also like") | The button disappears briefly and comes back for the new product; pressing it adds the new product. |
 | 9 | Stop `pnpm dev:web`, press **Try on** on a new product | The item shows "Can't reach the FitCheck API" with **Retry**. Restart the server, press **Retry**: it renders. |
 | 10 | **Change photo** | Back to the photo step; existing items stay. |
-| 11 | Myntra and Uniqlo product pages | The button appears (generic adapter; dedicated rules arrive on Day 4). |
+| 11 | Myntra and Uniqlo product pages | The button appears and the try-on renders. |
+| 12 | On Uniqlo, pick another colour on the page, then press **Try on** | A new item whose garment photo is in the colour you picked. |
+| 13 | On a finished Zara item, press **Other photos** and pick a shot of just the garment | The card is replaced by one using that photo, and it renders. |
+| 14 | **Pin to compare** on 2–3 finished items, then **Compare side by side** | A new tab shows them in columns, each with the AI-generated label. **Unpin** removes a column. With 3 pinned, the others can't be pinned. |
+| 15 | Press **Try on**, close the side panel, wait about 40 s | The toolbar icon shows a badge with **1**. Opening the panel clears it. |

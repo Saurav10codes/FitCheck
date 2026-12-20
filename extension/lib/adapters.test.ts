@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { garmentKey as garmentKeySchema } from '@fitcheck/shared/contract';
 import { describe, expect, it } from 'vitest';
-import { detectProduct } from './adapters';
+import { detectProduct, garmentKeyFor } from './adapters';
 import { dedupeCandidates, imageIdentity } from './detect';
 
 const page = (html: string) => new DOMParser().parseFromString(html, 'text/html');
@@ -64,6 +64,25 @@ describe('detectProduct', () => {
     expect(product?.images).toEqual([image]);
   });
 
+  it('reads a Uniqlo product: colour from the URL, photos in that colour first', () => {
+    const sub = (n: number) => `https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/487603/sub/goods_487603_sub${n}_3x4.jpg`;
+    const inColour = (code: string) => `https://image.uniqlo.com/UQ/ST3/in/imagesgoods/487603/item/ingoods_${code}_487603_3x4.jpg`;
+    const html = (ogColour: string, galleryColour: string) =>
+      page(
+        jsonLd({ '@type': 'Product', name: 'Windproof Fleece Hoodie', sku: 'E487603-000', image: [sub(14), sub(15)] }) +
+          `<meta property="og:image" content="${inColour(ogColour)}">` +
+          `<img src="${inColour(galleryColour)}" width="1000">`,
+      );
+    const url = (code: string) => `https://www.uniqlo.com/in/en/products/E487603-000/00?colorDisplayCode=${code}`;
+
+    const product = detectProduct(html('39', '39'), url('39'));
+    expect(product).toMatchObject({ store: 'uniqlo', color: '39', garmentKey: 'uniqlo:E487603-000:39' });
+    expect(product?.images[0]).toBe(inColour('39'));
+
+    // After an in-page colour switch og:image can still show the old colour: the matching photo wins.
+    expect(detectProduct(html('39', '09'), url('09'))?.images[0]).toBe(inColour('09'));
+  });
+
   it('ignores pages without a JSON-LD Product (category, search and home pages)', () => {
     const doc = page('<meta property="og:image" content="https://static.zara.net/logo.png">');
     expect(detectProduct(doc, 'https://www.zara.com/in/en/woman-new-in-l1180.html')).toBeNull();
@@ -80,6 +99,23 @@ describe('detectProduct', () => {
     ] as const) {
       expect(garmentKeySchema.safeParse(detectProduct(doc, url)?.garmentKey).success).toBe(true);
     }
+  });
+});
+
+describe('garmentKeyFor', () => {
+  it('gives every other photo of a product its own valid key, stable across size variants', () => {
+    const zara = detectProduct(zaraPage, ZARA_URL)!;
+    const hm = detectProduct(hmPage, HM_URL)!;
+    expect(garmentKeyFor(zara, zara.images[0]!)).toBe('zara:03046272:800');
+
+    const back = garmentKeyFor(zara, zaraImage('a1'));
+    expect(back).toMatch(/^zara:03046272:800\.[0-9a-f]{8}$/);
+    expect(back).not.toBe(garmentKeyFor(zara, zaraImage('e1')));
+    expect(garmentKeyFor(zara, zaraImage('a1').replace('w=1920', 'w=560'))).toBe(back);
+
+    const hmBack = garmentKeyFor(hm, hm.images[1]!);
+    expect(hmBack).toMatch(/^hm:1232584036:img\.[0-9a-f]{8}$/);
+    for (const key of [back, hmBack]) expect(garmentKeySchema.safeParse(key).success).toBe(true);
   });
 });
 

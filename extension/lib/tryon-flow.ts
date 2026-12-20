@@ -1,5 +1,5 @@
 import type { TryOnResponse } from '@fitcheck/shared/contract';
-import type { Product } from './adapters';
+import { garmentKeyFor, type Product } from './adapters';
 import { type Api, ApiError } from './api';
 import type { Person, RailItem, Session } from './storage';
 
@@ -25,7 +25,8 @@ export interface FlowDeps {
  * The garment is uploaded only when the API asks for it, so cache hits never fetch it.
  */
 export async function runTryOn(deps: FlowDeps, product: Product, imageUrl = product.images[0] ?? ''): Promise<RailItem> {
-  let item: RailItem = { garmentKey: product.garmentKey, product, imageUrl, status: 'preparing', addedAt: deps.now() };
+  const garmentKey = garmentKeyFor(product, imageUrl);
+  let item: RailItem = { garmentKey, product, imageUrl, status: 'preparing', addedAt: deps.now() };
   const save = async (patch: Partial<RailItem>) => {
     item = { ...item, ...patch };
     await deps.saveItem(item);
@@ -42,7 +43,7 @@ export async function runTryOn(deps: FlowDeps, product: Product, imageUrl = prod
     // Each expiry is fixed at most once: a fresh photo upload, then a fresh garment upload.
     for (let attempt = 0; attempt < 3 && !response; attempt++) {
       try {
-        response = await deps.api.startTryOn(session.token, { personHash: person.personHash, garmentKey: product.garmentKey });
+        response = await deps.api.startTryOn(session.token, { personHash: person.personHash, garmentKey });
       } catch (error) {
         if (!(error instanceof ApiError)) throw error;
         if (error.code === 'PERSON_EXPIRED') {
@@ -53,7 +54,7 @@ export async function runTryOn(deps: FlowDeps, product: Product, imageUrl = prod
           const garment = await deps.fetchGarment(imageUrl).catch(() => {
             throw new ApiError(0, 'UNSUPPORTED_IMAGE', "Couldn't load the product photo from the store.");
           });
-          await deps.api.uploadGarment(session.token, garment, product.garmentKey, product.title);
+          await deps.api.uploadGarment(session.token, garment, garmentKey, product.title);
         } else {
           throw error;
         }

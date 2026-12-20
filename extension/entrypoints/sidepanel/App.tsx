@@ -1,8 +1,9 @@
 import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
+import { refreshBadge, startBackgroundPolling } from '@/lib/badge';
 import { flowDeps } from '@/lib/flow-deps';
-import { type Person, type RailItem, type Session, storage } from '@/lib/storage';
+import { MAX_PINS, type Person, type RailItem, type Session, storage } from '@/lib/storage';
 import { needsFreshResultUrl, pollItem, runTryOn } from '@/lib/tryon-flow';
 import { Onboarding } from './Onboarding';
 import { Rail } from './Rail';
@@ -14,20 +15,23 @@ export default function App() {
   const [session, setSession] = useState<Session>();
   const [person, setPerson] = useState<Person>();
   const [items, setItems] = useState<RailItem[]>([]);
+  const [pins, setPins] = useState<string[]>([]);
   const [me, setMe] = useState<MeResponse>();
   const polling = useRef(false);
 
   // Mirror chrome.storage: the background writes items, onboarding writes the session and photo.
   useEffect(() => {
     const load = async () => {
-      const [nextSession, nextPerson, nextItems] = await Promise.all([
+      const [nextSession, nextPerson, nextItems, nextPins] = await Promise.all([
         storage.getSession(),
         storage.getPerson(),
         storage.listItems(),
+        storage.getPins(),
       ]);
       setSession(nextSession);
       setPerson(nextPerson);
       setItems(nextItems);
+      setPins(nextPins);
       setLoaded(true);
     };
     void load();
@@ -61,6 +65,13 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
+  // Results shown in the open panel count as seen, which clears them from the toolbar badge.
+  useEffect(() => {
+    if (document.visibilityState !== 'visible') return;
+    const unseen = items.filter((item) => item.status === 'success' && !item.seen);
+    void Promise.all(unseen.map((item) => storage.saveItem({ ...item, seen: true }))).then(refreshBadge);
+  }, [items]);
+
   // Items added before onboarding finished render as soon as the photo is in.
   const onboarded = !!session && !!person;
   useEffect(() => {
@@ -72,6 +83,10 @@ export default function App() {
     });
   }, [onboarded]);
 
+  const start = (item: RailItem, imageUrl = item.imageUrl) =>
+    void runTryOn(flowDeps, item.product, imageUrl).then(startBackgroundPolling);
+  const unpin = (garmentKey: string) => storage.setPins(pins.filter((key) => key !== garmentKey));
+
   if (!loaded) return null;
   if (!session || !person) {
     return <Onboarding session={session} waiting={items.filter((item) => item.status === 'needs-photo').length} />;
@@ -79,11 +94,27 @@ export default function App() {
   return (
     <Rail
       items={items}
+      pins={pins}
       person={person}
       me={me}
-      onRetry={(item) => void runTryOn(flowDeps, item.product, item.imageUrl)}
+      onRetry={(item) => start(item)}
       onCheckAgain={(item) => void storage.saveItem({ ...item, status: 'pending', addedAt: Date.now(), errorCode: undefined })}
-      onRemove={(item) => void storage.removeItem(item.garmentKey)}
+      onUseImage={async (item, imageUrl) => {
+        if (imageUrl === item.imageUrl) return;
+        await storage.removeItem(item.garmentKey);
+        await unpin(item.garmentKey);
+        start(item, imageUrl);
+      }}
+      onTogglePin={(item) =>
+        void (pins.includes(item.garmentKey)
+          ? unpin(item.garmentKey)
+          : pins.length < MAX_PINS && storage.setPins([...pins, item.garmentKey]))
+      }
+      onCompare={() => void browser.tabs.create({ url: browser.runtime.getURL('/compare.html') })}
+      onRemove={async (item) => {
+        await storage.removeItem(item.garmentKey);
+        await unpin(item.garmentKey);
+      }}
       onChangePhoto={() => void storage.removePerson()}
     />
   );
