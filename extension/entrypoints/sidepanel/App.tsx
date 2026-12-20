@@ -2,6 +2,7 @@ import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { refreshBadge, startBackgroundPolling } from '@/lib/badge';
+import { fetchCard } from '@/lib/cards-flow';
 import { flowDeps } from '@/lib/flow-deps';
 import { MAX_PINS, type Person, type RailItem, type Session, storage } from '@/lib/storage';
 import { needsFreshResultUrl, pollItem, runTryOn } from '@/lib/tryon-flow';
@@ -18,6 +19,9 @@ export default function App() {
   const [pins, setPins] = useState<string[]>([]);
   const [me, setMe] = useState<MeResponse>();
   const polling = useRef(false);
+  const cardBusy = useRef(false);
+  const cardWaitUntil = useRef(0);
+  const [cardTick, setCardTick] = useState(0);
 
   // Mirror chrome.storage: the background writes items, onboarding writes the session and photo.
   useEffect(() => {
@@ -78,6 +82,27 @@ export default function App() {
     const unseen = items.filter((item) => item.status === 'success' && !item.seen);
     void Promise.all(unseen.map((item) => storage.saveItem({ ...item, seen: true }))).then(refreshBadge);
   }, [items]);
+
+  // Decision Cards, one at a time while try-ons render. Groq's free tier allows ~7,000 input tokens
+  // a minute (a card with its photo uses ~2,300), so rate limits wait and retry instead of failing.
+  useEffect(() => {
+    if (!session || cardBusy.current || Date.now() < cardWaitUntil.current) return;
+    const next = items.find(
+      (item) => (item.status === 'pending' || item.status === 'success') && !item.card && !item.cardFailed && item.product.snippets,
+    );
+    if (!next) return;
+    cardBusy.current = true;
+    void fetchCard(api, session, next)
+      .then(({ retryAfterSeconds }) => {
+        if (!retryAfterSeconds) return;
+        cardWaitUntil.current = Date.now() + retryAfterSeconds * 1000;
+        setTimeout(() => setCardTick((tick) => tick + 1), retryAfterSeconds * 1000 + 100);
+      })
+      .finally(() => {
+        cardBusy.current = false;
+        setCardTick((tick) => tick + 1);
+      });
+  }, [items, session, cardTick]);
 
   // Items added before onboarding finished render as soon as the photo is in.
   const onboarded = !!session && !!person;

@@ -29,7 +29,7 @@ FitCheck is a HackTheFashion Global'26 entry (Try-On Commerce track). It brings 
 | Extension | MV3, WXT + React + TypeScript; side panel + full-tab compare page. |
 | Stores | Zara, H&M, Myntra, Uniqlo: hand-tuned adapters. Generic fallback elsewhere. |
 | Judging | Video, extension zip on GitHub Releases, no-install `/demo` replay of real cached results, judge codes (~3 live try-ons each, ~30 credits reserved). **No Chrome Web Store listing** (decided Dec 20): the extension stays a local, unpacked install. |
-| Card model | Claude Opus 5.5 (`claude-opus-5-5`) with structured outputs. |
+| Card model | Groq `qwen/qwen3.8-27b` (switched from Claude on Dec 20 at the owner's request): image input plus strict JSON-schema output. |
 | Assumption | Sized for one developer. More people means polish lands earlier, not more features. |
 | Any-site fallback | **Deferred to a stretch slot** (decided Dec 20): the four stores are the demo. Revisit on Day 8+ only if everything else is polished; it needs per-site permission prompts. |
 
@@ -60,7 +60,7 @@ Side panel + compare page (React)
   └─ HTTPS + install token → web/ API (Vercel route handlers)
         ├─ Supabase Postgres (installs, images, jobs, cache, cards) + Storage (results private, garments)
         ├─ Clothsy API: POST /images, POST /tryons, GET /tryons/{id}, GET /account
-        └─ Claude API: Decision Card, verdict
+        └─ Groq API: Decision Card, verdict
 ```
 
 **Rules:**
@@ -169,29 +169,24 @@ The API sends no CORS headers for web origins. The extension reaches it through 
   - 429 → honour `Retry-After`.
 - **Fallback for plain JPEG/PNG CDNs:** `garmentImageUrl`.
 
-## 7. Decision Card and verdict (Claude)
+## 7. Decision Card and verdict (Groq)
 
-- **Card input:** product facts, page snippets with IDs (`S1…`, ≤6k chars), and the garment image (≤768 px).
-- **Verdict input:** the 2–3 cards plus thumbnails. It covers which item to pick and what goes with what.
-- **Output (structured outputs):**
-  - card = `summary`, `signals[{topic: fabric|fit|care|returns|price|other, text, tone: plus|neutral|watch, sources[]}]`, `unknowns[]` (e.g. "Return policy not on this page").
-  - verdict = `pick | null`, `headline`, `reasons[{text, sources[]}]`, `tradeoffs[]`.
+- **Card input:** product title, store, price (sent as one more numbered snippet so it can be cited), page snippets `S1…` (≤30, ≤6k chars, read by the content script when Try on is pressed), and the garment photo when it was uploaded.
+- **Verdict input:** the 2–3 cards as text, labelled A, B, C. No photos: the cards' IMG signals carry colour and style.
+- **Output (strict JSON schema):**
+  - card = `summary`, `signals[{topic: fabric|fit|care|returns|price|style|other, text, tone: plus|neutral|watch, sources[]}]`, `unknowns[]`.
+  - verdict = `pick` (A/B/C or none, mapped to a garment key), `headline`, `reasons[{text, sources: ["B:S2"]}]`, `tradeoffs[]`.
 - **Honesty rules:**
-  - No numeric confidence scores.
-  - The server drops any line that cites an unknown snippet ID.
-  - Show Clothsy's caution: "Fit, colour and drape may differ from the real garment."
-- **Model settings:**
-  - `claude-opus-5-5`; thinking is always on.
-  - Effort starts at `low`; raise it if cards are weak.
-  - Server-side `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`).
-  - Check `stop_reason` before reading content; a refusal shows "card unavailable".
-  - No prefill.
-  - The API's own citations feature can't be combined with structured outputs, hence the snippet IDs.
-- **Caching:** cards by `garment_key + prompt_version`; verdicts by the sorted keys. `CARD_MODE=mock` serves cards for UI work.
-- **Credentials:**
-  - Local dev: `ant auth login`, or `ANTHROPIC_API_KEY` in `web/.env.local`.
-  - Vercel: `ANTHROPIC_API_KEY` env var.
-  - If Claude Code warns that its own `/login` is expiring or has ended, run `/login` before continuing. Otherwise it can switch to the `ant` sign-in without asking, which sends the conversation to the Console organization and bills it there.
+  - No scores or percentages. The try-on can't show true fit, and the cards say so.
+  - The server drops any line citing a source that wasn't sent (IMG only when a photo was). A verdict with no valid reason picks nothing.
+  - A fact a card doesn't mention is "not stated", never "lacking".
+  - Only page text and the garment photo reach the model: never the shopper's photo or a try-on.
+- **Model:** `qwen/qwen3.8-27b` on Groq, `GROQ_MODEL` to change it. It's the one model on the key with both image input and strict JSON-schema output.
+- **Token budget (free tier):** 7,000 input tokens a minute; an image counts ~2,048. A card with its photo uses ~2,300, so cards go one at a time and verdicts are text-only. On 429 the API returns `Retry-After` and the extension waits.
+- **Caching:** by content hash (cards: garment key, title, price, snippets; verdicts: the items and their cards), plus `PROMPT_VERSION` (bump it when prompts change). Table `decision_cards` (migration 0003).
+- **Modes:** `CARD_MODE=live` (default when `GROQ_API_KEY` is set) or `mock` (labelled placeholder cards).
+- **Credentials:** `GROQ_API_KEY` in `web/.env.local`, and in Vercel's env for the deploy.
+- **Live check:** `GROQ_LIVE=1 pnpm --filter web exec vitest run lib/cards/groq.live.test.ts` (sends test product text and the fixture garment only).
 
 ## 8. Credits, abuse and judging
 

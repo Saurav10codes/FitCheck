@@ -1,4 +1,5 @@
 import { detectProduct } from '@/lib/adapters';
+import { collectSnippets } from '@/lib/snippets';
 import type { Message, TryOnAck } from '@/lib/messages';
 import { mountTryOnButton } from './try-on-button';
 
@@ -7,9 +8,14 @@ export default defineContentScript({
   matches: ['https://*.zara.com/*', 'https://*.hm.com/*', 'https://*.myntra.com/*', 'https://*.uniqlo.com/*'],
   main(ctx) {
     const detect = () => detectProduct(document, location.href);
+    // At click time, also read the page facts the Decision Card will cite.
+    const detectWithFacts = () => {
+      const product = detect();
+      return product && { ...product, snippets: collectSnippets(document, product) };
+    };
     const button = mountTryOnButton(
       ctx,
-      detect,
+      detectWithFacts,
       (product) => browser.runtime.sendMessage({ type: 'TRY_ON', product } satisfies Message) as Promise<TryOnAck>,
     );
 

@@ -1,18 +1,37 @@
+import type { Verdict } from '@fitcheck/shared/contract';
 import { useEffect, useRef, useState } from 'react';
+import { DecisionCardView, SourceChip, sourceText } from '@/components/DecisionCardView';
+import { Lightbox } from '@/components/Lightbox';
+import { api, ApiError } from '@/lib/api';
+import { fetchCard, fetchVerdict, verdictKey } from '@/lib/cards-flow';
 import { flowDeps } from '@/lib/flow-deps';
 import { formatPrice, storeName } from '@/lib/format';
-import { type RailItem, storage } from '@/lib/storage';
+import { type RailItem, type Session, storage } from '@/lib/storage';
 import { needsFreshResultUrl, pollItem } from '@/lib/tryon-flow';
 
-/** Full-tab, side-by-side view of the pinned try-ons (the side panel is too narrow for three). */
+const LETTERS = ['A', 'B', 'C'];
+
+type VerdictState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'done'; verdict: Verdict }
+  | { status: 'error'; message: string };
+
+/** Full-tab, side-by-side view of the pinned try-ons with FitCheck's verdict. */
 export default function Compare() {
+  const [session, setSession] = useState<Session>();
   const [items, setItems] = useState<RailItem[]>([]);
   const [pins, setPins] = useState<string[]>([]);
+  const [verdict, setVerdict] = useState<VerdictState>({ status: 'idle' });
+  const [zoomed, setZoomed] = useState<RailItem>();
   const refreshing = useRef(new Set<string>());
+  const busy = useRef(false);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     const load = async () => {
-      const [nextItems, nextPins] = await Promise.all([storage.listItems(), storage.getPins()]);
+      const [nextSession, nextItems, nextPins] = await Promise.all([storage.getSession(), storage.listItems(), storage.getPins()]);
+      setSession(nextSession);
       setItems(nextItems);
       setPins(nextPins);
     };
@@ -27,6 +46,7 @@ export default function Compare() {
   const pinned = pins
     .map((key) => items.find((item) => item.garmentKey === key))
     .filter((item): item is RailItem => item?.status === 'success');
+  const key = verdictKey(pinned);
 
   // This tab may stay open past the 1-hour life of a signed result link.
   useEffect(() => {
@@ -37,44 +57,133 @@ export default function Compare() {
     }
   });
 
+  // Missing cards first (one at a time), then the verdict once every pinned item has one.
+  useEffect(() => {
+    if (!session || pinned.length < 2 || busy.current) return;
+    const waitAndRetry = (seconds: number) => setTimeout(() => setRetryTick((tick) => tick + 1), seconds * 1000);
+    const missing = pinned.find((item) => !item.card && !item.cardFailed);
+    busy.current = true;
+    if (missing) {
+      void fetchCard(api, session, missing)
+        .then(({ retryAfterSeconds }) => retryAfterSeconds && waitAndRetry(retryAfterSeconds))
+        .finally(() => (busy.current = false));
+      return;
+    }
+    const withCards = pinned.filter((item) => item.card);
+    if (withCards.length < 2) {
+      busy.current = false;
+      return;
+    }
+    setVerdict({ status: 'loading' });
+    void fetchVerdict(api, session, withCards)
+      .then((result) => setVerdict({ status: 'done', verdict: result }))
+      .catch((error: unknown) => {
+        if (error instanceof ApiError && error.code === 'RATE_LIMITED') {
+          setVerdict({ status: 'loading' });
+          waitAndRetry(error.retryAfterSeconds ?? 15);
+        } else {
+          setVerdict({ status: 'error', message: error instanceof Error ? error.message : String(error) });
+        }
+      })
+      .finally(() => (busy.current = false));
+    // Re-run when the set of pinned items or their cards change.
+  }, [session, key, retryTick]);
+
+  const pickedKey = verdict.status === 'done' ? verdict.verdict.pick : null;
+
   return (
     <main>
       <header>
         <h1>FitCheck · Compare</h1>
         <p className="muted">Try-ons are AI-generated previews. Fit, colour and drape may differ from the real garment.</p>
       </header>
+
       {pinned.length < 2 ? (
         <p className="empty">Pin two or three finished try-ons in the FitCheck side panel to compare them here.</p>
       ) : (
-        <ol className="columns" style={{ gridTemplateColumns: `repeat(${pinned.length}, minmax(0, 1fr))` }}>
-          {pinned.map((item) => (
-            <li key={item.garmentKey} className="column">
-              <div className="frame">
-                <img src={item.resultUrl} alt={`You wearing ${item.product.title} (AI-generated preview)`} />
-                <span className="badge ai">AI-generated preview</span>
-                {item.mode === 'mock' && <span className="badge mock">Mock</span>}
-              </div>
-              <h2>{item.product.title}</h2>
-              <p className="muted">
-                {storeName(item.product.store)}
-                {item.product.price ? ` · ${formatPrice(item.product.price, item.product.currency)}` : ''}
-              </p>
-              <div className="actions">
-                <a href={item.product.url} target="_blank" rel="noreferrer">
-                  Open product
-                </a>
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => void storage.setPins(pins.filter((key) => key !== item.garmentKey))}
-                >
-                  Unpin
+        <>
+          <VerdictBox state={verdict} items={pinned} />
+          <ol className="columns" style={{ gridTemplateColumns: `repeat(${pinned.length}, minmax(0, 1fr))` }}>
+            {pinned.map((item, i) => (
+              <li key={item.garmentKey} className={item.garmentKey === pickedKey ? 'column picked' : 'column'}>
+                <div className="column-head">
+                  <span className="letter">{LETTERS[i]}</span>
+                  {item.garmentKey === pickedKey && <span className="pick-badge">FitCheck's pick</span>}
+                </div>
+                <button type="button" className="frame" aria-label="Show the try-on full size" onClick={() => setZoomed(item)}>
+                  <img src={item.resultUrl} alt={`You wearing ${item.product.title} (AI-generated preview)`} />
+                  <span className="badge ai">AI-generated preview</span>
+                  {item.mode === 'mock' && <span className="badge mock">Mock</span>}
                 </button>
-              </div>
-            </li>
-          ))}
-        </ol>
+                <h2>{item.product.title}</h2>
+                <p className="muted">
+                  {storeName(item.product.store)}
+                  {item.product.price ? ` · ${formatPrice(item.product.price, item.product.currency)}` : ''}
+                </p>
+                {item.card ? (
+                  <>
+                    <p className="summary">{item.card.summary}</p>
+                    <DecisionCardView card={item.card} snippets={item.product.snippets} />
+                  </>
+                ) : (
+                  <p className="muted">{item.cardFailed ? 'Decision card unavailable.' : 'Reading the product page…'}</p>
+                )}
+                <div className="actions">
+                  <a href={item.product.url} target="_blank" rel="noreferrer">
+                    Open product
+                  </a>
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => void storage.setPins(pins.filter((pin) => pin !== item.garmentKey))}
+                  >
+                    Unpin
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+
+      {zoomed?.resultUrl && (
+        <Lightbox
+          src={zoomed.resultUrl}
+          alt={`You wearing ${zoomed.product.title} (AI-generated preview)`}
+          mock={zoomed.mode === 'mock'}
+          onClose={() => setZoomed(undefined)}
+        />
       )}
     </main>
+  );
+}
+
+function VerdictBox({ state, items }: { state: VerdictState; items: RailItem[] }) {
+  if (state.status === 'idle') return null;
+  if (state.status === 'loading') return <section className="verdict muted">Weighing the decision cards…</section>;
+  if (state.status === 'error') return <section className="verdict error">{state.message}</section>;
+  const { verdict } = state;
+  // "B:S2" → item B, source S2; the chip shows the exact page text on hover.
+  const chip = (ref: string) => {
+    const [letter = '', source = ''] = ref.split(':');
+    const item = items[LETTERS.indexOf(letter)];
+    return <SourceChip key={ref} label={`${letter} · ${source}`} title={sourceText(source, item?.product.snippets)} />;
+  };
+  return (
+    <section className="verdict">
+      <p className="eyebrow">FitCheck's take{verdict.model === 'mock' ? ' (mock)' : ''}</p>
+      <h2>{verdict.headline}</h2>
+      {verdict.reasons.length > 0 && (
+        <ul>
+          {verdict.reasons.map((reason, i) => (
+            <li key={i}>
+              {reason.text} {reason.sources.map(chip)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {verdict.tradeoffs.length > 0 && <p className="muted">Trade-offs: {verdict.tradeoffs.join(' ')}</p>}
+      <p className="fine">Based only on what the product pages say. The try-on can't show true fit.</p>
+    </section>
   );
 }

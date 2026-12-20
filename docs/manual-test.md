@@ -27,6 +27,9 @@ _Run after extension changes. Mock mode spends no credits._
 | 13 | On a finished Zara item, press **Other photos** and pick a shot of just the garment | The card is replaced by one using that photo, and it renders. |
 | 14 | **Pin to compare** on 2–3 finished items, then **Compare side by side** | A new tab shows them in columns, each with the AI-generated label. **Unpin** removes a column. With 3 pinned, the others can't be pinned. |
 | 15 | Press **Try on** on a product you haven't tried yet, then close the side panel with the **×** at its top right. Keep browsing for about 40 s. | The FitCheck icon in Chrome's toolbar (top right; pin it from the puzzle-piece menu if it's hidden) shows a small **1**: the try-on finished while the panel was closed. Click the icon: the panel opens and the **1** disappears. (40 s because, with the panel closed, FitCheck checks every 30 s.) |
+| 16 | Press **Try on** on a product, wait for it to render | A **Decision card** line appears under the item (after "Reading the product page…"). Opened, each line has source chips; hovering one shows the page text it cites. No percentages or scores. |
+| 17 | Click a finished try-on image | It opens full screen with the **AI-generated preview** label. **×**, Esc or a click outside closes it. |
+| 18 | Pin 2–3 items with cards, open **Compare side by side** | Images fill each column without cropping. **FitCheck's take** appears on top with reasons citing "B · S2"-style chips; the picked column is marked. Clicking an image opens it full screen. |
 
 ## Live smoke test (Day 5): spends real credits
 

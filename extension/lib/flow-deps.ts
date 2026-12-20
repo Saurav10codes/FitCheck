@@ -11,6 +11,10 @@ export const flowDeps: FlowDeps = {
   setPerson: (person) => storage.setPerson(person),
   photoBlob: (person) => dataUrlToBlob(person.photo),
   fetchGarment: fetchGarmentJpeg,
-  saveItem: (item) => storage.saveItem(item),
+  // A card is about the product, not one try-on run: keep it when a poll or a re-run rewrites the item.
+  saveItem: async (item) => {
+    const stored = item.card ? undefined : await storage.getItem(item.garmentKey);
+    await storage.saveItem(stored?.card ? { ...item, card: stored.card } : item);
+  },
   now: Date.now,
 };

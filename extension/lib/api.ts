@@ -2,6 +2,8 @@ import {
   API_PREFIX,
   CONSENT_VERSION,
   type ApiErrorBody,
+  type CardRequest,
+  type DecisionCard,
   type ErrorCode,
   type GarmentUploadResponse,
   type InstallResponse,
@@ -10,6 +12,8 @@ import {
   type RedeemResponse,
   type TryOnRequest,
   type TryOnResponse,
+  type Verdict,
+  type VerdictRequest,
 } from '@fitcheck/shared/contract';
 import { API_BASE_URL } from './config';
 
@@ -18,6 +22,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: ErrorCode | 'NETWORK',
     message: string,
+    /** From Retry-After on 429 responses. */
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
   }
@@ -43,7 +49,8 @@ async function request<T>(path: string, { token, json, form }: RequestOptions = 
   }
   const data = (await res.json().catch(() => null)) as (T & Partial<ApiErrorBody>) | null;
   if (!res.ok) {
-    throw new ApiError(res.status, data?.code ?? 'INTERNAL_ERROR', data?.error ?? `Request failed (HTTP ${res.status}).`);
+    const retryAfter = Number(res.headers.get('retry-after')) || undefined;
+    throw new ApiError(res.status, data?.code ?? 'INTERNAL_ERROR', data?.error ?? `Request failed (HTTP ${res.status}).`, retryAfter);
   }
   return data as T;
 }
@@ -67,6 +74,8 @@ export const api = {
   getTryOn: (token: string, jobId: string) => request<TryOnResponse>(`/tryons/${jobId}`, { token }),
   me: (token: string) => request<MeResponse>('/me', { token }),
   redeem: (token: string, code: string) => request<RedeemResponse>('/redeem', { token, json: { code } }),
+  card: (token: string, body: CardRequest) => request<DecisionCard>('/cards', { token, json: body }),
+  verdict: (token: string, body: VerdictRequest) => request<Verdict>('/verdict', { token, json: body }),
 };
 
 export type Api = typeof api;

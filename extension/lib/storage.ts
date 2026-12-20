@@ -1,3 +1,4 @@
+import type { DecisionCard, Verdict } from '@fitcheck/shared/contract';
 import type { Product } from './adapters';
 
 /** chrome.storage.local layout. The photo never leaves the device except to make try-ons. */
@@ -32,6 +33,10 @@ export interface RailItem {
   message?: string;
   /** The shopper has seen this result in the panel (drives the toolbar badge). */
   seen?: boolean;
+  /** The Decision Card: about the product, so it survives re-running the try-on. */
+  card?: DecisionCard;
+  /** The card couldn't be written (not retried automatically). */
+  cardFailed?: boolean;
 }
 
 /** Most items the compare page shows side by side. */
@@ -41,6 +46,7 @@ const SESSION_KEY = 'session';
 const PERSON_KEY = 'person';
 const PINS_KEY = 'pins';
 const ITEM_PREFIX = 'item:';
+const VERDICT_PREFIX = 'verdict:';
 
 const get = async <T>(key: string): Promise<T | undefined> => (await browser.storage.local.get(key))[key] as T | undefined;
 
@@ -54,6 +60,9 @@ export const storage = {
   // Pins live apart from items: re-running a try-on rewrites its item but must not unpin it.
   getPins: async () => (await get<string[]>(PINS_KEY)) ?? [],
   setPins: (garmentKeys: string[]) => browser.storage.local.set({ [PINS_KEY]: garmentKeys.slice(0, MAX_PINS) }),
+
+  getVerdict: (key: string) => get<Verdict>(VERDICT_PREFIX + key),
+  setVerdict: (key: string, verdict: Verdict) => browser.storage.local.set({ [VERDICT_PREFIX + key]: verdict }),
 
   getItem: (garmentKey: string) => get<RailItem>(ITEM_PREFIX + garmentKey),
   // One key per item, so the background and the panel never overwrite each other's items.

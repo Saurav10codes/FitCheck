@@ -2,6 +2,7 @@ export type Store = 'zara' | 'hm' | 'myntra' | 'uniqlo';
 
 export interface JsonLdProduct {
   name?: string;
+  description?: string;
   sku?: string;
   color?: string;
   brand?: string;
@@ -206,6 +207,7 @@ function toProduct(node: JsonObject): JsonLdProduct {
   const offer = Array.isArray(node.offers) ? node.offers.find(isObject) : isObject(node.offers) ? node.offers : undefined;
   return {
     name: text(node.name),
+    description: text(node.description),
     sku: text(node.sku) ?? text(node.productID) ?? text(node.productGroupID) ?? text(node.mpn),
     color: text(node.color),
     brand: isObject(node.brand) ? text(node.brand.name) : text(node.brand),

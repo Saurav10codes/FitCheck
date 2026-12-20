@@ -14,11 +14,9 @@ body {
 }
 
 main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 28px 24px 40px;
+  padding: 24px clamp(16px, 3vw, 40px) 40px;
   display: grid;
-  gap: 24px;
+  gap: 20px;
 }
 
 h1 {
@@ -28,7 +26,7 @@ h1 {
 
 h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 p {
@@ -39,11 +37,48 @@ p {
   color: var(--muted);
 }
 
+.error {
+  color: var(--danger);
+}
+
+.fine {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .empty {
   padding: 60px 0;
   text-align: center;
   color: var(--muted);
 }
+
+/* Verdict */
+
+.verdict {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+}
+
+.verdict .eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.verdict ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+/* Columns: each try-on whole, at full column width */
 
 .columns {
   display: grid;
@@ -51,36 +86,71 @@ p {
   margin: 0;
   padding: 0;
   list-style: none;
+  align-items: start;
 }
 
 .column {
   display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 12px;
+  gap: 10px;
+  padding: 14px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 18px;
+}
+
+.column.picked {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.column-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.letter {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.pick-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f5c26b;
 }
 
 .frame {
   position: relative;
-  aspect-ratio: 3 / 4;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #f3f4f6;
+  cursor: zoom-in;
 }
 
 .frame img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
 }
 
 .badge {
   position: absolute;
-  left: 8px;
-  font-size: 11px;
+  left: 10px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 6px;
@@ -88,13 +158,17 @@ p {
 }
 
 .badge.ai {
-  bottom: 8px;
+  bottom: 10px;
   background: rgb(17 17 17 / 0.75);
 }
 
 .badge.mock {
-  top: 8px;
+  top: 10px;
   background: var(--danger);
+}
+
+.summary {
+  font-weight: 600;
 }
 
 .actions {

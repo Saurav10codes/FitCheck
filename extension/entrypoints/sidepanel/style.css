@@ -387,3 +387,31 @@ button.pin.on {
   border-radius: 999px;
   text-transform: uppercase;
 }
+
+/* Zoomable result and the decision card */
+
+button.zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.decision {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+
+.decision summary {
+  cursor: pointer;
+  padding: 6px 0 4px;
+  border-top: 1px solid var(--line);
+}
+
+.decision .decision-card {
+  padding-top: 6px;
+}

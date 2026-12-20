@@ -1,5 +1,7 @@
 import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useState } from 'react';
+import { DecisionCardView } from '@/components/DecisionCardView';
+import { Lightbox } from '@/components/Lightbox';
 import { formatPrice, storeName } from '@/lib/format';
 import { MAX_PINS, type Person, type RailItem } from '@/lib/storage';
 
@@ -134,6 +136,7 @@ interface ItemCardProps extends Pick<RailProps, 'onRetry' | 'onCheckAgain' | 'on
 
 function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseImage, onTogglePin, onRemove }: ItemCardProps) {
   const [picking, setPicking] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const { product } = item;
   const done = item.status === 'success' && !!item.resultUrl;
   const broken = item.status === 'error' || item.status === 'failed';
@@ -153,7 +156,9 @@ function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseIma
       <div className="frame">
         {done ? (
           <>
-            <img src={item.resultUrl} alt={`You wearing ${product.title} (AI-generated preview)`} />
+            <button type="button" className="zoom" aria-label="Show the try-on full size" onClick={() => setZoomed(true)}>
+              <img src={item.resultUrl} alt={`You wearing ${product.title} (AI-generated preview)`} />
+            </button>
             <span className="badge ai">AI-generated preview</span>
             {item.mode === 'mock' && <span className="badge mock">Mock</span>}
           </>
@@ -222,6 +227,15 @@ function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseIma
           </button>
         </div>
       </div>
+      <DecisionSection item={item} />
+      {zoomed && item.resultUrl && (
+        <Lightbox
+          src={item.resultUrl}
+          alt={`You wearing ${product.title} (AI-generated preview)`}
+          mock={item.mode === 'mock'}
+          onClose={() => setZoomed(false)}
+        />
+      )}
       {picking && (
         <div className="picker">
           <p className="muted small">A clean shot of just the item works best. Each new photo is a new try-on.</p>
@@ -245,4 +259,22 @@ function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseIma
       )}
     </li>
   );
+}
+
+/** The item's Decision Card, collapsed to its summary until opened. */
+function DecisionSection({ item }: { item: RailItem }) {
+  const reading = (item.status === 'pending' || item.status === 'success') && !!item.product.snippets;
+  if (item.card) {
+    return (
+      <details className="decision">
+        <summary>
+          <strong>Decision card</strong> · {item.card.summary}
+        </summary>
+        <DecisionCardView card={item.card} snippets={item.product.snippets} />
+      </details>
+    );
+  }
+  if (item.cardFailed) return <p className="decision muted small">Decision card unavailable for this item.</p>;
+  if (reading) return <p className="decision muted small">Reading the product page for its decision card…</p>;
+  return null;
 }

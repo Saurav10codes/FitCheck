@@ -1,0 +1,60 @@
+.decision-card {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.dc-mock {
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+.dc-signals {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dc-signal {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: start;
+}
+
+.dc-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  border-radius: 50%;
+  font: 700 11px/1 system-ui, sans-serif;
+  color: #fff;
+  background: #9ca3af;
+}
+
+.dc-signal.plus .dc-mark {
+  background: #15803d;
+}
+
+.dc-signal.watch .dc-mark {
+  background: #b45309;
+}
+
+.source {
+  display: inline-block;
+  padding: 0 5px;
+  margin-left: 2px;
+  border-radius: 5px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font: 600 10px/1.6 ui-monospace, monospace;
+  cursor: help;
+}
+
+.dc-unknowns {
+  color: #6b7280;
+  font-size: 12px;
+}

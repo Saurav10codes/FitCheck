@@ -1,3 +1,4 @@
+import type { Snippet } from '@fitcheck/shared/contract';
 import {
   collectImageCandidates,
   dedupeCandidates,
@@ -23,6 +24,8 @@ export interface Product {
   images: string[];
   /** `store:productId[:colour]`, the cache key for this garment (shared contract). */
   garmentKey: string;
+  /** Product-page facts for the Decision Card, read when the shopper presses Try on. */
+  snippets?: Snippet[];
 }
 
 /**
