@@ -81,6 +81,17 @@ describe('detectProduct', () => {
 
     // After an in-page colour switch og:image can still show the old colour: the matching photo wins.
     expect(detectProduct(html('39', '09'), url('09'))?.images[0]).toBe(inColour('09'));
+
+    // The real page (manual test step 12): no sized gallery images and a stale og:image.
+    const bare = (extra = '') =>
+      page(
+        jsonLd({ '@type': 'Product', name: 'Windproof Fleece Hoodie', sku: 'E487603-000', image: [sub(14)] }) +
+          `<meta property="og:image" content="${inColour('39')}">${extra}`,
+      );
+    // An unsized or lazy image in the selected colour is found by the wider scan…
+    expect(detectProduct(bare(`<img data-src="${inColour('09')}">`), url('09'))?.images[0]).toBe(inColour('09'));
+    // …and with none on the page, the photo URL is derived from Uniqlo's naming pattern.
+    expect(detectProduct(bare(), url('09'))).toMatchObject({ garmentKey: 'uniqlo:E487603-000:09', images: [inColour('09'), sub(14)] });
   });
 
   it('ignores pages without a JSON-LD Product (category, search and home pages)', () => {

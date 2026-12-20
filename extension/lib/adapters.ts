@@ -4,6 +4,7 @@ import {
   findJsonLdProducts,
   type ImageCandidate,
   imageIdentity,
+  parseSrcset,
   type JsonLdProduct,
   readOpenGraph,
   storeFromHost,
@@ -66,7 +67,11 @@ export function detectProduct(doc: Document, pageUrl: string): Product | null {
       const number = /\d{6}/.exec(product.sku)?.[0];
       const all = [...fromOg, ...fromJsonLd, ...gallery];
       const inColour = (c: ImageCandidate | null) => !!c && !!color && !!number && c.url.includes(`_${color}_${number}`);
-      ordered = [...all.filter(inColour), ...all.filter((c) => !inColour(c))];
+      // Photos of other colours would try on the wrong colour: drop them, keep colour-neutral shots.
+      const otherColour = (c: ImageCandidate | null) =>
+        !!c && !!number && new RegExp(`_\\d{2,3}_${number}`).test(c.url) && !inColour(c);
+      const colourShots = color && number ? uniqloColourShots(doc, pageUrl, color, number, og['og:image']) : [];
+      ordered = [...colourShots, ...all.filter(inColour), ...all.filter((c) => !inColour(c) && !otherColour(c))];
       break;
     }
     case 'myntra':
@@ -98,6 +103,26 @@ function candidate(raw: string, source: ImageCandidate['source'], pageUrl: strin
   } catch {
     return null;
   }
+}
+
+/**
+ * Photos of the selected Uniqlo colour. Uniqlo names them `<region>goods_<colour>_<number>_3x4.jpg`.
+ * Its gallery exposes no sized <img> to the generic scan, so look at every image URL on the page; failing
+ * that, swap the colour into og:image, which keeps showing the previous colour after an in-page switch.
+ */
+function uniqloColourShots(doc: Document, pageUrl: string, color: string, number: string, ogImage?: string): ImageCandidate[] {
+  const marker = `_${color}_${number}`;
+  const urls = new Set<string>();
+  for (const el of doc.querySelectorAll('img, source')) {
+    const srcset = el.getAttribute('srcset') ?? el.getAttribute('data-srcset') ?? '';
+    const found = [el.getAttribute('src'), el.getAttribute('data-src'), ...parseSrcset(srcset).map((entry) => entry.url)];
+    for (const url of found) if (url?.includes(marker)) urls.add(url);
+  }
+  if (urls.size === 0 && ogImage) {
+    const swapped = ogImage.replace(new RegExp(`(goods_)\\d{2,3}(_${number})`), `$1${color}$2`);
+    if (swapped !== ogImage) urls.add(swapped);
+  }
+  return [...urls].map((url) => candidate(url, 'img', pageUrl)).filter((c): c is ImageCandidate => c !== null);
 }
 
 /** One URL per picture; gallery images must come from the product images' host (drops banners and logos). */

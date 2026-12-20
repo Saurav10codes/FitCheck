@@ -26,4 +26,4 @@ _Run after extension changes. Mock mode spends no credits._
 | 12 | On Uniqlo, pick another colour on the page, then press **Try on** | A new item whose garment photo is in the colour you picked. |
 | 13 | On a finished Zara item, press **Other photos** and pick a shot of just the garment | The card is replaced by one using that photo, and it renders. |
 | 14 | **Pin to compare** on 2–3 finished items, then **Compare side by side** | A new tab shows them in columns, each with the AI-generated label. **Unpin** removes a column. With 3 pinned, the others can't be pinned. |
-| 15 | Press **Try on**, close the side panel, wait about 40 s | The toolbar icon shows a badge with **1**. Opening the panel clears it. |
+| 15 | Press **Try on** on a product you haven't tried yet, then close the side panel with the **×** at its top right. Keep browsing for about 40 s. | The FitCheck icon in Chrome's toolbar (top right; pin it from the puzzle-piece menu if it's hidden) shows a small **1**: the try-on finished while the panel was closed. Click the icon: the panel opens and the **1** disappears. (40 s because, with the panel closed, FitCheck checks every 30 s.) |
