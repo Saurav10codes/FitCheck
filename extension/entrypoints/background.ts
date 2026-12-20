@@ -9,6 +9,10 @@ export default defineBackground(() => {
   // Fallback when the in-page button isn't there: the toolbar icon opens the panel.
   browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(console.error);
 
+  // Chrome doesn't restart content scripts in open tabs when the extension installs, updates or reloads:
+  // their old Try on button would fail on its first click. Inject fresh ones; they replace the old.
+  browser.runtime.onInstalled.addListener(() => void reinjectContentScripts());
+
   browser.runtime.onMessage.addListener((message: Message, sender, sendResponse: (ack: TryOnAck) => void) => {
     if (message.type !== 'TRY_ON') return false;
     const windowId = sender.tab?.windowId;
@@ -34,6 +38,20 @@ async function startIfNew(product: Product, imageUrl?: string) {
   const busyOrDone = existing && ['preparing', 'pending', 'success'].includes(existing.status);
   if (busyOrDone && (!imageUrl || existing.imageUrl === imageUrl)) return;
   await runTryOn(flowDeps, product, imageUrl);
+}
+
+async function reinjectContentScripts() {
+  for (const script of browser.runtime.getManifest().content_scripts ?? []) {
+    if (!script.matches?.length || !script.js?.length) continue;
+    for (const tab of await browser.tabs.query({ url: script.matches })) {
+      if (tab.id === undefined || tab.discarded) continue;
+      // The paths come from our own built manifest, so they are valid script paths.
+      const files = script.js as NonNullable<Parameters<typeof browser.scripting.executeScript>[0]['files']>;
+      await browser.scripting.executeScript({ target: { tabId: tab.id }, files }).catch(() => {
+        // The tab may be mid-navigation or show an error page; it gets the script on its next load.
+      });
+    }
+  }
 }
 
 async function pollInBackground() {

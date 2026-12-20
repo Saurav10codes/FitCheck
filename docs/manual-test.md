@@ -39,3 +39,5 @@ Budget: **4 credits**, one try-on per store. The owner access code in `web/.env.
 5. Open **Have an access code?** at the bottom of the panel and enter the owner code. The header shows **Live · 4 left**.
 6. On one product page per store (Zara, H&M, Myntra, Uniqlo), press **Try on** once and wait for the result (Clothsy says most finish in under 30 s). Don't press **Retry** or **Other photos** during the test.
 7. Afterwards: `pnpm --filter web latency` (timings per store) and `pnpm --filter web check:clothsy` (should show 16 credits left).
+
+**Result (Dec 20):** 4/4 rendered. Median 15.2 s, slowest 20.4 s (Zara 20.4, H&M 14.4, Myntra 14.9, Uniqlo 15.2). Credits 20 → 16.

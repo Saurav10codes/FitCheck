@@ -205,6 +205,7 @@ The API sends no CORS headers for web origins. The extension reaches it through 
 - **Budget, if 100 credits:** smoke 8 · debugging 12 · demo set 25 · video retakes 10 · judging 30 · buffer 15.
 - **Budget, if only 20:** smoke 4 · demo set 10 · judging 6. Ask support@fabricvton.com for hackathon credits.
 - **Active budget (Dec 20):** the key works and shows **20 credits** with `scope: account`, so the 20-credit budget applies. Those credits are shared with Clothsy's web Playground: don't run Playground try-ons.
+- **Live smoke test (Dec 20): 4/4 rendered** (Zara, H&M, Myntra, Uniqlo), median 15.2 s, slowest 20.4 s, from Try on to stored result. **16 credits left:** demo set 10, judging 6.
 - **Judging kit:**
   - The zip on GitHub Releases, installed with Load unpacked (steps on `/judges`).
   - `/demo` replay built from real cached results.
