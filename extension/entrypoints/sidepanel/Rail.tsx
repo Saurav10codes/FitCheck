@@ -2,7 +2,7 @@ import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useState } from 'react';
 import { DecisionCardView } from '@/components/DecisionCardView';
 import { Lightbox } from '@/components/Lightbox';
-import { formatPrice, storeName } from '@/lib/format';
+import { displayTitle, formatPrice, storeName } from '@/lib/format';
 import { MAX_PINS, type Person, type RailItem } from '@/lib/storage';
 
 interface RailProps {
@@ -33,7 +33,12 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRede
   return (
     <main className="rail">
       <header className="top">
-        <img className="me" src={person.photo} alt="Your photo" />
+        <button type="button" className="me" onClick={onChangePhoto} title="Change your photo" aria-label="Change your photo">
+          <img src={person.photo} alt="" />
+          <span className="me-edit" aria-hidden="true">
+            ✎
+          </span>
+        </button>
         <div className="grow">
           <h1>FitCheck</h1>
           <p className="muted">Your fitting room</p>
@@ -48,21 +53,9 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRede
             Live · {me.liveRemaining} left
           </span>
         )}
-        <button type="button" className="link" onClick={onChangePhoto}>
-          Change photo
-        </button>
       </header>
 
-      {pins.length > 0 && (
-        <div className="compare-bar">
-          <span>
-            {pins.length} of {MAX_PINS} pinned
-          </span>
-          <button type="button" className="primary" disabled={pins.length < 2} onClick={onCompare}>
-            Compare side by side
-          </button>
-        </div>
-      )}
+      {pins.length > 0 && <CompareBar items={items} pins={pins} onCompare={onCompare} />}
 
       {items.length === 0 ? (
         <p className="empty">Open a product on Zara, H&amp;M, Myntra or Uniqlo and press Try on.</p>
@@ -142,100 +135,77 @@ function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseIma
   const broken = item.status === 'error' || item.status === 'failed';
   const rendering = item.status === 'pending' || item.status === 'preparing';
   const seconds = Math.max(0, Math.round((now - item.addedAt) / 1000));
-  const overlay = {
+  const title = displayTitle(product.title);
+  const pill = {
     'needs-photo': 'Waiting for your photo',
-    preparing: 'Preparing…',
-    pending: `Rendering… ${seconds} s`,
-    success: 'Loading…',
-    failed: "Couldn't render",
-    error: "Couldn't render",
+    preparing: 'Preparing',
+    pending: `Rendering · ${seconds} s`,
+    success: 'Loading',
+    failed: 'Not rendered',
+    error: 'Not rendered',
   }[item.status];
 
   return (
-    <li className={`card ${item.status}${pinned ? ' pinned' : ''}`}>
+    <li className="card" data-status={item.status} data-pinned={pinned || undefined}>
       <div className="frame">
         {done ? (
           <>
             <button type="button" className="zoom" aria-label="Show the try-on full size" onClick={() => setZoomed(true)}>
-              <img src={item.resultUrl} alt={`You wearing ${product.title} (AI-generated preview)`} />
+              <img src={item.resultUrl} alt={`You wearing ${title} (AI-generated preview)`} />
             </button>
             <span className="badge ai">AI-generated preview</span>
             {item.mode === 'mock' && <span className="badge mock">Mock</span>}
           </>
         ) : (
           <>
-            <img className="garment" src={item.imageUrl} alt={product.title} />
-            <div className={`overlay${rendering ? ' busy' : ''}`}>{overlay}</div>
+            <img className="garment" src={item.imageUrl} alt={title} />
+            <span className={`state-pill${rendering ? ' busy' : ''}`}>{pill}</span>
           </>
         )}
       </div>
       <div className="info">
-        <p className="title">{product.title}</p>
-        <p className="muted">
+        <p className="eyebrow">
           {storeName(product.store)}
           {product.price ? ` · ${formatPrice(product.price, product.currency)}` : ''}
         </p>
+        <p className="title">{title}</p>
+        <StatusLine item={item} />
         {done && (
-          <p className="muted small">
-            {item.cached
-              ? 'From your saved try-ons: no credit used'
-              : item.latencyMs
-                ? `Rendered in ${(item.latencyMs / 1000).toFixed(1)} s`
-                : ''}
-          </p>
+          <button
+            type="button"
+            className={pinned ? 'pin on' : 'pin'}
+            aria-pressed={pinned}
+            disabled={!pinned && pinsFull}
+            title={!pinned && pinsFull ? `Unpin one first (${MAX_PINS} at most)` : undefined}
+            onClick={() => onTogglePin(item)}
+          >
+            {pinned ? '✓ Pinned' : 'Pin to compare'}
+          </button>
         )}
-        {broken && (
-          <p className="error small">
-            {item.message}
-            {item.errorCode === 'QUOTA_EXCEEDED' && ' Enter an access code at the bottom of this panel.'}
-          </p>
-        )}
-        <div className="actions">
-          {done && (
-            <button
-              type="button"
-              className={pinned ? 'pin on' : 'pin'}
-              aria-pressed={pinned}
-              disabled={!pinned && pinsFull}
-              title={!pinned && pinsFull ? `Unpin one first (${MAX_PINS} at most)` : undefined}
-              onClick={() => onTogglePin(item)}
-            >
-              {pinned ? 'Pinned' : 'Pin to compare'}
-            </button>
-          )}
-          {item.errorCode === 'TIMEOUT' ? (
+        {broken &&
+          (item.errorCode === 'TIMEOUT' ? (
             <button type="button" onClick={() => onCheckAgain(item)}>
               Check again
             </button>
           ) : (
-            broken && (
-              <button type="button" onClick={() => onRetry(item)}>
-                Retry
-              </button>
-            )
-          )}
-          <a href={product.url} target="_blank" rel="noreferrer">
-            Open product
-          </a>
-          {product.images.length > 1 && !rendering && (
-            <button type="button" className="link" aria-expanded={picking} onClick={() => setPicking(!picking)}>
-              Other photos
+            <button type="button" onClick={() => onRetry(item)}>
+              Retry
             </button>
-          )}
-          <button type="button" className="link" onClick={() => onRemove(item)}>
-            Remove
-          </button>
-        </div>
+          ))}
       </div>
-      <DecisionSection item={item} />
-      {zoomed && item.resultUrl && (
-        <Lightbox
-          src={item.resultUrl}
-          alt={`You wearing ${product.title} (AI-generated preview)`}
-          mock={item.mode === 'mock'}
-          onClose={() => setZoomed(false)}
-        />
-      )}
+      <div className="secondary">
+        <a href={product.url} target="_blank" rel="noreferrer">
+          Open on {storeName(product.store)} ↗
+        </a>
+        {product.images.length > 1 && !rendering && (
+          <button type="button" aria-expanded={picking} onClick={() => setPicking(!picking)}>
+            Other photos
+          </button>
+        )}
+        <button type="button" onClick={() => onRemove(item)}>
+          Remove
+        </button>
+      </div>
       {picking && (
         <div className="picker">
           <p className="muted small">A clean shot of just the item works best. Each new photo is a new try-on.</p>
@@ -257,7 +227,59 @@ function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseIma
           </div>
         </div>
       )}
+      <DecisionSection item={item} />
+      {zoomed && item.resultUrl && (
+        <Lightbox src={item.resultUrl} alt={`You wearing ${title} (AI-generated preview)`} mock={item.mode === 'mock'} onClose={() => setZoomed(false)} />
+      )}
     </li>
+  );
+}
+
+/** One line under the title saying where this item stands. */
+function StatusLine({ item }: { item: RailItem }) {
+  switch (item.status) {
+    case 'preparing':
+      return <p className="status muted">Preparing the garment photo…</p>;
+    case 'pending':
+      return <p className="status muted">Rendering on your photo. Most finish in under 30 s.</p>;
+    case 'needs-photo':
+      return <p className="status muted">{item.message ?? 'Add your photo to see this on you.'}</p>;
+    case 'success':
+      return (
+        <p className="status muted">
+          {item.cached
+            ? 'From your saved try-ons: no credit used'
+            : item.latencyMs
+              ? `Rendered in ${(item.latencyMs / 1000).toFixed(1)} s`
+              : 'Rendered'}
+        </p>
+      );
+    default:
+      return (
+        <p className="status error" role="alert">
+          {item.message ?? "Couldn't render this item."}
+          {item.errorCode === 'QUOTA_EXCEEDED' && ' Enter an access code at the bottom of this panel.'}
+        </p>
+      );
+  }
+}
+
+/** What is pinned, and what to do next: pinning a second item unlocks the comparison. */
+function CompareBar({ items, pins, onCompare }: { items: RailItem[]; pins: string[]; onCompare(): void }) {
+  const pinned = pins.map((key) => items.find((item) => item.garmentKey === key)).filter((item) => item?.resultUrl);
+  const ready = pins.length >= 2;
+  return (
+    <div className="compare-bar">
+      <div className="pinned-thumbs" aria-hidden="true">
+        {pinned.map((item) => (
+          <img key={item!.garmentKey} src={item!.resultUrl} alt="" />
+        ))}
+      </div>
+      <span className="grow">{ready ? `${pins.length} pinned` : `Pin ${2 - pins.length} more to compare`}</span>
+      <button type="button" className="primary" disabled={!ready} onClick={onCompare}>
+        Compare
+      </button>
+    </div>
   );
 }
 

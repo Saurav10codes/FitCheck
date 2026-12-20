@@ -5,7 +5,7 @@ import { Lightbox } from '@/components/Lightbox';
 import { api, ApiError } from '@/lib/api';
 import { fetchCard, fetchVerdict, verdictKey } from '@/lib/cards-flow';
 import { flowDeps } from '@/lib/flow-deps';
-import { formatPrice, storeName } from '@/lib/format';
+import { displayTitle, formatPrice, storeName } from '@/lib/format';
 import { type RailItem, type Session, storage } from '@/lib/storage';
 import { needsFreshResultUrl, pollItem } from '@/lib/tryon-flow';
 
@@ -115,7 +115,7 @@ export default function Compare() {
                   <span className="badge ai">AI-generated preview</span>
                   {item.mode === 'mock' && <span className="badge mock">Mock</span>}
                 </button>
-                <h2>{item.product.title}</h2>
+                <h2>{displayTitle(item.product.title)}</h2>
                 <p className="muted">
                   {storeName(item.product.store)}
                   {item.product.price ? ` · ${formatPrice(item.product.price, item.product.currency)}` : ''}
