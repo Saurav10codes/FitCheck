@@ -29,6 +29,9 @@ export class ApiError extends Error {
   }
 }
 
+const NETWORK_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 700;
+
 interface RequestOptions {
   token?: string;
   json?: unknown;
@@ -41,11 +44,19 @@ async function request<T>(path: string, { token, json, form }: RequestOptions = 
   if (json !== undefined) headers['content-type'] = 'application/json';
   const body = json !== undefined ? JSON.stringify(json) : form;
 
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, { method: body ? 'POST' : 'GET', headers, body });
-  } catch {
-    throw new ApiError(0, 'NETWORK', "Can't reach the FitCheck API. Is it running?");
+  // The first request after the extension (re)starts can fail to connect once. Every API call is safe to
+  // repeat (a repeated start returns the same job; uploads are keyed by hash), so retry network failures.
+  let res: Response | undefined;
+  for (let attempt = 1; !res; attempt++) {
+    try {
+      res = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, { method: body ? 'POST' : 'GET', headers, body });
+    } catch (error) {
+      if (attempt >= NETWORK_ATTEMPTS) {
+        const reason = error instanceof Error ? error.message : String(error);
+        throw new ApiError(0, 'NETWORK', `Can't reach the FitCheck API at ${API_BASE_URL} (${reason}). Is it running?`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, attempt * RETRY_DELAY_MS));
+    }
   }
   const data = (await res.json().catch(() => null)) as (T & Partial<ApiErrorBody>) | null;
   // Every FitCheck API error is JSON with a code. Anything else is another server on that address.
