@@ -2,7 +2,7 @@ import { defineConfig } from 'wxt';
 import { API_BASE_URL } from './lib/config';
 
 // Day-1 spike build: wildcard subdomains let the spikes discover each store's real image
-// hosts. Narrow these to the confirmed hosts before the Web Store submission (docs/PLAN.md §9).
+// hosts. Narrow these to the confirmed hosts before building the release zip (docs/PLAN.md §9).
 const STORE_AND_CDN_HOSTS = [
   'https://*.zara.com/*',
   'https://*.zara.net/*',

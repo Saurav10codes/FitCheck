@@ -31,8 +31,8 @@ What a failure means:
 ## Account setup (you)
 
 - Create the Clothsy API key at https://app.clothsyai.fabricvton.com/api-keys, then run spike (d).
-- Register as a Chrome Web Store developer ($5). The listing is due Dec 26, and account checks can take a while.
-- Create a free Supabase project and a Vercel project for `web/`. Day 2 needs their keys in `web/.env.local`.
+- Supabase project: done. Put its Project URL and secret key in `web/.env.local` (see `web/.env.example`) before Day 2.
+- Vercel and GitHub: not needed until the first deploy on Day 7.
 
 ## Report back
 

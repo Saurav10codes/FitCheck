@@ -28,7 +28,7 @@ FitCheck is a HackTheFashion Global'26 entry (Try-On Commerce track). It brings 
 | Backend | Next.js (App Router) on Vercel + Supabase (Postgres + private Storage). |
 | Extension | MV3, WXT + React + TypeScript; side panel + full-tab compare page. |
 | Stores | Zara, H&M, Myntra, Uniqlo: hand-tuned adapters. Generic fallback elsewhere. |
-| Judging | Video, extension zip on GitHub Releases, no-install `/demo` replay of real cached results, judge codes (~3 live try-ons each, ~30 credits reserved), **plus a Chrome Web Store listing submitted by Dec 26**. |
+| Judging | Video, extension zip on GitHub Releases, no-install `/demo` replay of real cached results, judge codes (~3 live try-ons each, ~30 credits reserved). **No Chrome Web Store listing** (decided Dec 20): the extension stays a local, unpacked install. |
 | Card model | Claude Opus 5.5 (`claude-opus-5-5`) with structured outputs. |
 | Assumption | Sized for one developer. More people means polish lands earlier, not more features. |
 
@@ -205,8 +205,7 @@ The API sends no CORS headers for web origins. The extension reaches it through 
 - **Budget, if only 20:** smoke 4 · demo set 10 · judging 6. Ask support@fabricvton.com for hackathon credits.
 - **Active budget (Dec 20):** the key works and shows **20 credits** with `scope: account`, so the 20-credit budget applies. Those credits are shared with Clothsy's web Playground: don't run Playground try-ons.
 - **Judging kit:**
-  - Chrome Web Store listing, submitted Dec 26. It needs a privacy policy URL, permission justifications, data-use disclosures, screenshots and a $5 developer account.
-  - The zip on GitHub Releases.
+  - The zip on GitHub Releases, installed with Load unpacked (steps on `/judges`).
   - `/demo` replay built from real cached results.
   - A `/judges` page with codes and steps.
   - A daily Vercel cron pings Supabase so the free project doesn't pause during judging.
@@ -232,13 +231,13 @@ The API sends no CORS headers for web origins. The extension reaches it through 
 
 | Day | Date | Deliverable |
 |---|---|---|
-| 1 | Dec 20 | Docs; Clothsy key (self-serve) + `GET /account` credit check; register as a Chrome Web Store developer; scaffold workspace; Supabase + Vercel hello-world; spikes ↓ |
+| 1 | Dec 20 | Docs; Clothsy key (self-serve) + `GET /account` credit check; scaffold workspace; Supabase project; spikes ↓ |
 | 2 | Dec 21 | Clothsy client (mock + live), migrations, API routes, try-on service + tests; mock end-to-end via curl |
 | 3 | Dec 22 | Onboarding; Zara + H&M adapters; Try-on button; panel queue + polling; mock end-to-end in Chrome |
 | 4 | Dec 23 | Myntra + Uniqlo adapters; generic fallback; rail + compare page; badge |
 | 5 | Dec 24 | Live smoke test (≤8 credits, 2 per store); latency log; quota, floor and judge codes |
 | 6 | Dec 25 | Decision Card + verdict, validator, caching |
-| 7 | Dec 26 | Companion site (landing, privacy, judges); delete-my-data; **Chrome Web Store submission** |
+| 7 | Dec 26 | Companion site (landing, privacy, judges); delete-my-data; **GitHub repo + first Vercel deploy** (the backend runs locally until then) |
 | 8 | Dec 27 | Design polish, error states, labels, accessibility |
 | 9 | Dec 28 | Generate demo set live → `/demo` replay |
 | 10 | Dec 29 | Record and edit video; README with diagram; Devpost draft |
@@ -269,7 +268,8 @@ Include at least one live render with no cut.
 | Key late or only 20 credits | Build in mock mode first; self-serve key on Day 1; budget for 20 |
 | `sidePanel.open` fails from the page button | Fall back to a toolbar click |
 | Store CDN blocks the fetch or decoding fails | Screenshot crop; `garmentImageUrl` for plain JPEG/PNG |
-| Web Store review slips | Zip + `/demo` cover judges |
+| Judges won't sideload the zip | Video + `/demo` replay need no install |
+| First deploy surfaces surprises late | Deploy on Day 7, leaving Days 8–11 to fix them |
 | Vercel 4.5 MB request-body limit | Extension compresses to ≤1.5 MB |
 | Poll 429s | Coalescing + `Retry-After` |
 | Supabase free project pauses | Daily cron |
