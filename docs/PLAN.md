@@ -31,6 +31,7 @@ FitCheck is a HackTheFashion Global'26 entry (Try-On Commerce track). It brings 
 | Judging | Video, extension zip on GitHub Releases, no-install `/demo` replay of real cached results, judge codes (~3 live try-ons each, ~30 credits reserved). **No Chrome Web Store listing** (decided Dec 20): the extension stays a local, unpacked install. |
 | Card model | Claude Opus 5.5 (`claude-opus-5-5`) with structured outputs. |
 | Assumption | Sized for one developer. More people means polish lands earlier, not more features. |
+| Any-site fallback | **Deferred to a stretch slot** (decided Dec 20): the four stores are the demo. Revisit on Day 8+ only if everything else is polished; it needs per-site permission prompts. |
 
 ## 1. Pitch and 5-second hook
 
@@ -95,7 +96,7 @@ Side panel + compare page (React)
    - Extraction order: JSON-LD, then OpenGraph, then per-store selectors. Per-store rules from the Day 1 spikes: [day1-spikes.md](day1-spikes.md#findings-for-the-store-adapters-day-34).
    - Re-scan when the URL changes (href poll + debounced MutationObserver).
    - Take the largest `srcset` candidate and ignore images under 500 px. The user can pick the garment shot from the gallery strip.
-   - Other sites: a toolbar click grants `activeTab` and runs generic extraction. The last resort is a screenshot crop (`captureVisibleTab`).
+   - Other sites: deferred (see Decisions). If built, a "Try on from this page" button requests that site's permission, then the shopper clicks the garment photo.
 3. **Garment:**
    - The service worker fetches the image, then `createImageBitmap`, then encodes a JPEG on an OffscreenCanvas (q≈0.85, ≤1600 px, ≤1.5 MB).
    - It sends the JPEG to `POST /garment` with key = `store:productId:color`, falling back to a sha256 of the bytes.
@@ -212,7 +213,7 @@ The API sends no CORS headers for web origins. The extension reaches it through 
 
 ## 9. Extension manifest
 
-- **`permissions`:** `sidePanel`, `storage`, `activeTab`, `scripting`. No `<all_urls>` and no `webNavigation`.
+- **`permissions`:** `sidePanel`, `storage`, `alarms` (background status checks). No `<all_urls>` and no `webNavigation`.
 - **`host_permissions`:** the 4 stores, their image CDNs and the API domain.
   - Candidates to verify on Day 1: `www.zara.com` + `static.zara.net`, `www2.hm.com` + `image.hm.com`, `www.myntra.com` + `assets.myntassets.com`, `www.uniqlo.com` + `image.uniqlo.com`.
 - **`content_scripts`:** the 4 store domains. Regional sites share these hosts.
@@ -234,7 +235,7 @@ The API sends no CORS headers for web origins. The extension reaches it through 
 | 1 | Dec 20 | Docs; Clothsy key (self-serve) + `GET /account` credit check; scaffold workspace; Supabase project; spikes ↓ |
 | 2 | Dec 21 | Clothsy client (mock + live), migrations, API routes, try-on service + tests; mock end-to-end via curl |
 | 3 | Dec 22 | Onboarding; Zara + H&M adapters; Try-on button; panel queue + polling; mock end-to-end in Chrome |
-| 4 | Dec 23 | Myntra + Uniqlo adapters; generic fallback; rail + compare page; badge |
+| 4 | Dec 23 | Myntra + Uniqlo adapters; photo picker; rail + compare page; badge (any-site fallback deferred) |
 | 5 | Dec 24 | Live smoke test (≤8 credits, 2 per store); latency log; quota, floor and judge codes |
 | 6 | Dec 25 | Decision Card + verdict, validator, caching |
 | 7 | Dec 26 | Companion site (landing, privacy, judges); delete-my-data; **GitHub repo + first Vercel deploy** (the backend runs locally until then) |
