@@ -6,11 +6,14 @@ export default defineContentScript({
   // Wildcard subdomains cover every regional site; narrowed before the release zip (docs/PLAN.md §9).
   matches: ['https://*.zara.com/*', 'https://*.hm.com/*', 'https://*.myntra.com/*', 'https://*.uniqlo.com/*'],
   main(ctx) {
-    const button = mountTryOnButton(ctx, (product) =>
-      browser.runtime.sendMessage({ type: 'TRY_ON', product } satisfies Message) as Promise<TryOnAck>,
+    const detect = () => detectProduct(document, location.href);
+    const button = mountTryOnButton(
+      ctx,
+      detect,
+      (product) => browser.runtime.sendMessage({ type: 'TRY_ON', product } satisfies Message) as Promise<TryOnAck>,
     );
 
-    const scan = () => button.setProduct(detectProduct(document, location.href));
+    const scan = () => button.setProduct(detect());
     // Single-page stores render the next product (and its JSON-LD) after the URL changes: check a few times.
     const scanSoon = () => {
       for (const delay of [0, 1_000, 3_000]) ctx.setTimeout(scan, delay);

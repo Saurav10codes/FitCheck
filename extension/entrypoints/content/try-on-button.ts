@@ -22,7 +22,11 @@ const STYLE = `
  * The floating "Try on" button, in a closed shadow root so the store's CSS can't restyle it.
  * Attached to <html>, not <body>, so single-page apps that re-render the body keep it.
  */
-export function mountTryOnButton(ctx: ContentScriptContext, onTryOn: (product: Product) => Promise<TryOnAck>) {
+export function mountTryOnButton(
+  ctx: ContentScriptContext,
+  detect: () => Product | null,
+  onTryOn: (product: Product) => Promise<TryOnAck>,
+) {
   const host = document.createElement('fitcheck-try-on');
   const shadow = host.attachShadow({ mode: 'closed' });
   shadow.innerHTML = `<style>${STYLE}</style>
@@ -36,10 +40,12 @@ export function mountTryOnButton(ctx: ContentScriptContext, onTryOn: (product: P
 
   let product: Product | null = null;
   button.addEventListener('click', () => {
-    if (!product) return;
+    // Read the page again now: a colour or size switch may have changed it since the last scan.
+    const current = detect() ?? product;
+    if (!current) return;
     button.disabled = true;
     // Send inside the click handler: the background needs this user gesture to open the side panel.
-    onTryOn(product)
+    onTryOn(current)
       .then((ack) => {
         note.textContent = ack.ok ? 'Added to your fitting room' : 'Open FitCheck from the toolbar icon';
       })

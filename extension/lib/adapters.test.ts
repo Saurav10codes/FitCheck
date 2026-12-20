@@ -90,6 +90,24 @@ describe('detectProduct', () => {
       );
     // An unsized or lazy image in the selected colour is found by the wider scan…
     expect(detectProduct(bare(`<img data-src="${inColour('09')}">`), url('09'))?.images[0]).toBe(inColour('09'));
+    // Captured from the live page after switching from colour 38 to 07 (manual test step 12):
+    // og:image still says 38, colour swatches (/chip/) also carry the colour, the photo is a 400 px variant.
+    const base = 'https://image.uniqlo.com/UQ/ST3';
+    const live = page(
+      jsonLd({
+        '@context': 'https://schema.org',
+        '@graph': [{ '@type': 'BreadcrumbList' }, { '@type': 'Product', name: 'Supima Cotton T-Shirt', sku: 'E457517-000' }],
+      }) +
+        `<meta property="og:image" content="${base}/in/imagesgoods/457517/item/ingoods_38_457517_3x4.jpg">` +
+        ['38', '00', '07', '08'].map((c) => `<img src="${base}/AsianCommon/imagesgoods/457517/chip/goods_${c}_457517_chip.jpg">`).join('') +
+        `<img src="${base}/in/imagesgoods/457517/item/ingoods_07_457517_3x4.jpg?width=400">` +
+        `<img src="${base}/in/imagesgoods/457517/sub/ingoods_457517_sub3_3x4.jpg?width=400">`,
+    );
+    const switched = detectProduct(live, 'https://www.uniqlo.com/in/en/products/E457517-000/00?colorDisplayCode=07&sizeDisplayCode=005');
+    expect(switched?.garmentKey).toBe('uniqlo:E457517-000:07');
+    expect(switched?.images[0]).toBe(`${base}/in/imagesgoods/457517/item/ingoods_07_457517_3x4.jpg`);
+    expect(switched?.images.some((u) => u.includes('/chip/') || u.includes('_38_'))).toBe(false);
+
     // …and with none on the page, the photo URL is derived from Uniqlo's naming pattern.
     expect(detectProduct(bare(), url('09'))).toMatchObject({ garmentKey: 'uniqlo:E487603-000:09', images: [inColour('09'), sub(14)] });
   });

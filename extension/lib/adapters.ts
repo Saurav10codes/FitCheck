@@ -116,13 +116,29 @@ function uniqloColourShots(doc: Document, pageUrl: string, color: string, number
   for (const el of doc.querySelectorAll('img, source')) {
     const srcset = el.getAttribute('srcset') ?? el.getAttribute('data-srcset') ?? '';
     const found = [el.getAttribute('src'), el.getAttribute('data-src'), ...parseSrcset(srcset).map((entry) => entry.url)];
-    for (const url of found) if (url?.includes(marker)) urls.add(url);
+    for (const url of found) {
+      // Colour swatches (/chip/) carry the colour marker too, but they're tiny squares of fabric.
+      if (url?.includes(marker) && !url.includes('/chip/')) urls.add(fullSize(url, pageUrl));
+    }
   }
   if (urls.size === 0 && ogImage) {
     const swapped = ogImage.replace(new RegExp(`(goods_)\\d{2,3}(_${number})`), `$1${color}$2`);
     if (swapped !== ogImage) urls.add(swapped);
   }
-  return [...urls].map((url) => candidate(url, 'img', pageUrl)).filter((c): c is ImageCandidate => c !== null);
+  // The main photo (/item/) before detail shots.
+  const sorted = [...urls].sort((a, b) => Number(b.includes('/item/')) - Number(a.includes('/item/')));
+  return sorted.map((url) => candidate(url, 'img', pageUrl)).filter((c): c is ImageCandidate => c !== null);
+}
+
+/** Uniqlo serves gallery photos at `?width=400`; without the parameter it serves the full-size photo. */
+function fullSize(raw: string, pageUrl: string): string {
+  try {
+    const url = new URL(raw, pageUrl);
+    url.searchParams.delete('width');
+    return url.href;
+  } catch {
+    return raw;
+  }
 }
 
 /** One URL per picture; gallery images must come from the product images' host (drops banners and logos). */
