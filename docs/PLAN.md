@@ -203,6 +203,7 @@ The API sends no CORS headers for web origins. The extension reaches it through 
   - Rate limits per install and per IP.
 - **Budget, if 100 credits:** smoke 8 · debugging 12 · demo set 25 · video retakes 10 · judging 30 · buffer 15.
 - **Budget, if only 20:** smoke 4 · demo set 10 · judging 6. Ask support@fabricvton.com for hackathon credits.
+- **Active budget (Dec 20):** the key works and shows **20 credits** with `scope: account`, so the 20-credit budget applies. Those credits are shared with Clothsy's web Playground: don't run Playground try-ons.
 - **Judging kit:**
   - Chrome Web Store listing, submitted Dec 26. It needs a privacy policy URL, permission justifications, data-use disclosures, screenshots and a $5 developer account.
   - The zip on GitHub Releases.

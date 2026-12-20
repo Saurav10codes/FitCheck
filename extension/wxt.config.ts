@@ -1,0 +1,25 @@
+import { defineConfig } from 'wxt';
+import { API_BASE_URL } from './lib/config';
+
+// Day-1 spike build: wildcard subdomains let the spikes discover each store's real image
+// hosts. Narrow these to the confirmed hosts before the Web Store submission (docs/PLAN.md §9).
+const STORE_AND_CDN_HOSTS = [
+  'https://*.zara.com/*',
+  'https://*.zara.net/*',
+  'https://*.hm.com/*',
+  'https://*.myntra.com/*',
+  'https://*.myntassets.com/*',
+  'https://*.uniqlo.com/*',
+];
+
+export default defineConfig({
+  modules: ['@wxt-dev/module-react'],
+  manifest: {
+    name: 'FitCheck',
+    description: 'Try on across stores, decide in one place.',
+    permissions: ['sidePanel', 'storage'],
+    host_permissions: [...STORE_AND_CDN_HOSTS, `${API_BASE_URL}/*`],
+    // The toolbar icon opens the side panel (fallback for the in-page button).
+    action: { default_title: 'Open FitCheck' },
+  },
+});

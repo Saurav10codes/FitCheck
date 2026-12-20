@@ -1,0 +1,3 @@
+# dependencies installed at the workspace root
+/node_modules
+.DS_Store

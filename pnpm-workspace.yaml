@@ -1,0 +1,7 @@
+packages:
+  - extension
+  - web
+
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
