@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "check:clothsy": "node scripts/check-clothsy.mjs"
+    "check:clothsy": "node scripts/check-clothsy.mjs",
+    "e2e:mock": "node scripts/e2e-mock.mjs"
   },
   "dependencies": {
     "@fitcheck/shared": "workspace:*",

@@ -78,6 +78,8 @@ FitCheck is a Chrome MV3 extension (`extension/`: WXT + React + TypeScript) plus
 - `pnpm dev:web`: API and site on http://localhost:3000. `pnpm dev:ext`: extension with hot reload in a separate Chrome profile.
 - `pnpm --filter extension build`: unpacked build in `extension/.output/chrome-mv3`; load it in chrome://extensions with Load unpacked.
 - `pnpm test`, `pnpm typecheck`, `pnpm lint`: every package. `pnpm --filter web check:clothsy`: Clothsy key and credit balance (a free call).
+- `pnpm --filter web e2e:mock`: every API route against real Supabase, with the server started in mock mode (`CLOTHSY_MODE=mock pnpm dev:web`). It refuses to run in live mode and deletes what it creates.
+- Database changes: add a new file in `web/supabase/migrations/`; the user runs it in the Supabase SQL Editor (the secret key can't run DDL).
 
 **Framework notes**
 - Next.js 16.5 differs from older versions: read `web/node_modules/next/dist/docs/` before writing `web/` code (see `web/AGENTS.md`). Cache Components is on, so a GET route handler that reads no request data is prerendered at build; call `await connection()` for request-time output. `export const dynamic` is not supported.

@@ -270,6 +270,7 @@ Include at least one live render with no cut.
 | Store CDN blocks the fetch or decoding fails | Screenshot crop; `garmentImageUrl` for plain JPEG/PNG |
 | Judges won't sideload the zip | Video + `/demo` replay need no install |
 | First deploy surfaces surprises late | Deploy on Day 7, leaving Days 8–11 to fix them |
+| Each Supabase round trip from a laptop takes 220–690 ms (measured Dec 20), and a status poll makes ~4 | Run the Vercel functions in the Supabase project's region (Day 7) |
 | Vercel 4.5 MB request-body limit | Extension compresses to ≤1.5 MB |
 | Poll 429s | Coalescing + `Retry-After` |
 | Supabase free project pauses | Daily cron |
