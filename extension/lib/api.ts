@@ -1,0 +1,70 @@
+import {
+  API_PREFIX,
+  CONSENT_VERSION,
+  type ApiErrorBody,
+  type ErrorCode,
+  type GarmentUploadResponse,
+  type InstallResponse,
+  type MeResponse,
+  type PersonUploadResponse,
+  type TryOnRequest,
+  type TryOnResponse,
+} from '@fitcheck/shared/contract';
+import { API_BASE_URL } from './config';
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: ErrorCode | 'NETWORK',
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+interface RequestOptions {
+  token?: string;
+  json?: unknown;
+  form?: FormData;
+}
+
+async function request<T>(path: string, { token, json, form }: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (token) headers.authorization = `Bearer ${token}`;
+  if (json !== undefined) headers['content-type'] = 'application/json';
+  const body = json !== undefined ? JSON.stringify(json) : form;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, { method: body ? 'POST' : 'GET', headers, body });
+  } catch {
+    throw new ApiError(0, 'NETWORK', "Can't reach the FitCheck API. Is it running?");
+  }
+  const data = (await res.json().catch(() => null)) as (T & Partial<ApiErrorBody>) | null;
+  if (!res.ok) {
+    throw new ApiError(res.status, data?.code ?? 'INTERNAL_ERROR', data?.error ?? `Request failed (HTTP ${res.status}).`);
+  }
+  return data as T;
+}
+
+const imageForm = (image: Blob, fields: Record<string, string> = {}) => {
+  const form = new FormData();
+  form.set('file', image, 'image.jpg');
+  for (const [key, value] of Object.entries(fields)) form.set(key, value);
+  return form;
+};
+
+export const api = {
+  install: () =>
+    request<InstallResponse>('/install', {
+      json: { consentVersion: CONSENT_VERSION, adult: true, ownPhoto: true, aiPreviewUnderstood: true },
+    }),
+  uploadPerson: (token: string, photo: Blob) => request<PersonUploadResponse>('/person', { token, form: imageForm(photo) }),
+  uploadGarment: (token: string, image: Blob, garmentKey: string, title: string) =>
+    request<GarmentUploadResponse>('/garment', { token, form: imageForm(image, { garmentKey, title }) }),
+  startTryOn: (token: string, body: TryOnRequest) => request<TryOnResponse>('/tryons', { token, json: body }),
+  getTryOn: (token: string, jobId: string) => request<TryOnResponse>(`/tryons/${jobId}`, { token }),
+  me: (token: string) => request<MeResponse>('/me', { token }),
+};
+
+export type Api = typeof api;

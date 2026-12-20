@@ -10,6 +10,13 @@ export function fitWithin(width: number, height: number, maxSide = MAX_LONG_SIDE
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
+/** Fetches a garment photo from the shopper's browser (host permissions, no CORS) as an upload-ready JPEG. */
+export async function fetchGarmentJpeg(url: string): Promise<Blob> {
+  const res = await fetch(url, { credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for the product photo`);
+  return (await normalizeToJpeg(await res.blob())).blob;
+}
+
 export interface NormalizedImage {
   blob: Blob;
   width: number;
@@ -24,7 +31,8 @@ export interface NormalizedImage {
  * within the limits above. Uses OffscreenCanvas, so it runs in the service worker too.
  */
 export async function normalizeToJpeg(source: Blob): Promise<NormalizedImage> {
-  const bitmap = await createImageBitmap(source);
+  // Apply the EXIF orientation before re-encoding (which drops EXIF, GPS included), or phone photos turn sideways.
+  const bitmap = await createImageBitmap(source, { imageOrientation: 'from-image' });
   const { width: sourceWidth, height: sourceHeight } = bitmap;
   const { width, height } = fitWithin(sourceWidth, sourceHeight);
 

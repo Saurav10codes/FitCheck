@@ -152,6 +152,40 @@ export function collectImageCandidates(doc: Document, pageUrl: string, minWidth 
   return candidates.sort((a, b) => order[a.source] - order[b.source] || (b.width ?? 0) - (a.width ?? 0));
 }
 
+const SIZE_PARAMS = ['imwidth', 'w', 'width', 'h', 'height', 'ts', 'q', 'quality', 'fmt', 'format'];
+const TRANSFORM_SEGMENT = /^[a-z]{1,2}_[^/,]+(,[a-z]{1,2}_[^/,]+)*$/;
+
+/**
+ * What a picture is, ignoring how it was sized: drops size/cache query params (H&M `imwidth`,
+ * Zara `w` and `ts`) and CDN transform path segments (Myntra `h_1440,q_100,w_1080`).
+ */
+export function imageIdentity(raw: string): string {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return raw;
+  }
+  for (const param of SIZE_PARAMS) url.searchParams.delete(param);
+  const path = url.pathname
+    .split('/')
+    .filter((segment) => !TRANSFORM_SEGMENT.test(segment))
+    .join('/');
+  return `${url.host}${path}${url.search}`;
+}
+
+/** Keeps one candidate per picture, at the first one's position but with the widest known variant's URL. */
+export function dedupeCandidates(candidates: ImageCandidate[]): ImageCandidate[] {
+  const byIdentity = new Map<string, ImageCandidate>();
+  for (const candidate of candidates) {
+    const identity = imageIdentity(candidate.url);
+    const kept = byIdentity.get(identity);
+    if (!kept) byIdentity.set(identity, { ...candidate });
+    else if ((candidate.width ?? 0) > (kept.width ?? 0)) Object.assign(kept, { url: candidate.url, width: candidate.width });
+  }
+  return [...byIdentity.values()];
+}
+
 function flattenJsonLd(data: unknown): JsonObject[] {
   if (Array.isArray(data)) return data.flatMap(flattenJsonLd);
   if (!isObject(data)) return [];
