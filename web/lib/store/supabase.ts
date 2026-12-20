@@ -191,6 +191,17 @@ export function createSupabaseStore(url: string, secretKey: string): TryOnStore 
       return toJob(check(data, error));
     },
 
+    async findCard(cacheKey) {
+      const { data, error } = await db.from('decision_cards').select('payload').eq('cache_key', cacheKey).maybeSingle();
+      return (check(data, error)?.payload as unknown) ?? null;
+    },
+    async saveCard(cacheKey, kind, payload, model, promptVersion) {
+      const { error } = await db
+        .from('decision_cards')
+        .upsert({ cache_key: cacheKey, kind, payload, model, prompt_version: promptVersion });
+      check(null, error);
+    },
+
     async putObject(path, bytes, contentType) {
       const { error } = await db.storage.from(BUCKET).upload(path, bytes, { contentType, upsert: true });
       if (error) throw new Error(`Storage upload failed: ${error.message}`);

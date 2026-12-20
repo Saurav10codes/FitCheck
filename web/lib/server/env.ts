@@ -17,10 +17,19 @@ const schema = z
     JUDGE_CODES: z.string().default(''),
     /** How many installs may redeem one code (a judge may reinstall once). */
     JUDGE_CODE_MAX_INSTALLS: z.coerce.number().int().min(1).default(2),
+    /** Decision Cards: live calls Groq; mock writes labelled placeholders. Default: live when a key is set. */
+    CARD_MODE: z.enum(['mock', 'live']).optional(),
+    GROQ_API_KEY: z.string().optional(),
+    /** Needs image input and strict JSON-schema output on Groq. */
+    GROQ_MODEL: z.string().default('qwen/qwen3.8-27b'),
   })
   .refine((env) => env.CLOTHSY_MODE !== 'live' || !!env.CLOTHSY_API_KEY, {
     message: 'CLOTHSY_API_KEY is required when CLOTHSY_MODE=live',
     path: ['CLOTHSY_API_KEY'],
+  })
+  .refine((env) => env.CARD_MODE !== 'live' || !!env.GROQ_API_KEY, {
+    message: 'GROQ_API_KEY is required when CARD_MODE=live',
+    path: ['GROQ_API_KEY'],
   });
 
 export type Env = z.infer<typeof schema>;

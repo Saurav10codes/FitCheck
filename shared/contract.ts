@@ -108,6 +108,77 @@ export interface RedeemResponse {
   liveRemaining: number;
 }
 
+/** A numbered piece of product-page text. Decision cards may only state what snippets say, citing their ids. */
+export const snippet = z.object({
+  id: z.string().regex(/^S\d{1,2}$/),
+  text: z.string().trim().min(1).max(400),
+});
+export type Snippet = z.infer<typeof snippet>;
+
+/** Source id for facts read from the garment photo (colour, style) rather than from page text. */
+export const IMAGE_SOURCE = 'IMG';
+
+export const CARD_TOPICS = ['fabric', 'fit', 'care', 'returns', 'price', 'style', 'other'] as const;
+export const CARD_TONES = ['plus', 'neutral', 'watch'] as const;
+
+const cardSignal = z.object({
+  topic: z.enum(CARD_TOPICS),
+  text: z.string().min(1).max(200),
+  tone: z.enum(CARD_TONES),
+  /** Snippet ids (S1…) or IMG. */
+  sources: z.array(z.string().max(8)).min(1).max(6),
+});
+
+export const decisionCard = z.object({
+  summary: z.string().min(1).max(300),
+  signals: z.array(cardSignal).max(8),
+  /** Facts a buyer would want that the page doesn't state. */
+  unknowns: z.array(z.string().max(200)).max(6),
+  /** Which model wrote it; `mock` for placeholder cards. */
+  model: z.string().max(80),
+});
+export type DecisionCard = z.infer<typeof decisionCard>;
+export type CardSignal = z.infer<typeof cardSignal>;
+
+/** POST /cards */
+export const cardRequest = z.object({
+  garmentKey,
+  title: z.string().trim().min(1).max(200),
+  store: z.string().max(40),
+  price: z.string().max(20).optional(),
+  currency: z.string().max(8).optional(),
+  snippets: z.array(snippet).max(40),
+});
+export type CardRequest = z.infer<typeof cardRequest>;
+
+/** POST /verdict: two or three pinned items, labelled A, B, C in order. */
+export const verdictRequest = z.object({
+  items: z
+    .array(
+      z.object({
+        garmentKey,
+        title: z.string().trim().min(1).max(200),
+        store: z.string().max(40),
+        price: z.string().max(20).optional(),
+        currency: z.string().max(8).optional(),
+        card: decisionCard,
+      }),
+    )
+    .min(2)
+    .max(3),
+});
+export type VerdictRequest = z.infer<typeof verdictRequest>;
+
+export interface Verdict {
+  /** garmentKey of the recommended item, or null when the evidence doesn't favour one. */
+  pick: string | null;
+  headline: string;
+  /** Each reason cites card sources as `<letter>:<source>`, e.g. `B:S2`. */
+  reasons: Array<{ text: string; sources: string[] }>;
+  tradeoffs: string[];
+  model: string;
+}
+
 /** GET /me */
 export interface MeResponse {
   installId: string;

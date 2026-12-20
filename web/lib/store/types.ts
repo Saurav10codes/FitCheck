@@ -77,6 +77,10 @@ export interface TryOnStore {
   countPendingJobs(): Promise<number>;
   finishJob(jobId: string, outcome: JobOutcome): Promise<Job>;
 
+  /** Cached Decision Cards and verdicts, by content hash. */
+  findCard(cacheKey: string): Promise<unknown | null>;
+  saveCard(cacheKey: string, kind: 'card' | 'verdict', payload: unknown, model: string, promptVersion: string): Promise<void>;
+
   putObject(path: string, bytes: Uint8Array, contentType: string): Promise<void>;
   signedUrl(path: string, ttlSeconds: number): Promise<string>;
 }

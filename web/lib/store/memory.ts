@@ -11,6 +11,7 @@ export function createMemoryStore(now: () => number = Date.now) {
   const lastPolled = new Map<string, number>();
   const objects = new Map<string, { bytes: Uint8Array; contentType: string }>();
   const redemptions = new Map<string, Set<string>>();
+  const cards = new Map<string, unknown>();
   const key = (...parts: string[]) => parts.join('|');
 
   const store: TryOnStore = {
@@ -118,6 +119,13 @@ export function createMemoryStore(now: () => number = Date.now) {
       return { ...job };
     },
 
+    async findCard(cacheKey) {
+      return cards.get(cacheKey) ?? null;
+    },
+    async saveCard(cacheKey, _kind, payload) {
+      cards.set(cacheKey, payload);
+    },
+
     async putObject(path, bytes, contentType) {
       objects.set(path, { bytes, contentType });
     },
@@ -127,5 +135,5 @@ export function createMemoryStore(now: () => number = Date.now) {
     },
   };
 
-  return { store, objects, installs, cache };
+  return { store, objects, installs, cache, cards };
 }
