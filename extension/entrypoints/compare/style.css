@@ -54,6 +54,10 @@ p {
 
 /* Verdict */
 
+.lede {
+  font-weight: 600;
+}
+
 .verdict {
   display: grid;
   gap: 8px;
@@ -61,6 +65,18 @@ p {
   background: #fff;
   border: 1px solid var(--ink);
   border-radius: 16px;
+}
+
+/* Loading or failed: a light frame; the strong one is kept for an actual verdict. */
+.verdict.waiting {
+  border-color: var(--line);
+}
+
+.pick-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
 }
 
 .verdict .eyebrow {
@@ -78,27 +94,31 @@ p {
   gap: 4px;
 }
 
-/* Columns: each try-on whole, at full column width */
+/* Columns: every column spans the same six rows (head, image, title, price, card, actions),
+   so the same fact sits at the same height across items. */
 
 .columns {
   display: grid;
-  gap: 20px;
+  grid-template-columns: repeat(var(--count, 2), minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto) 1fr auto;
+  gap: 0 20px;
   margin: 0;
   padding: 0;
   list-style: none;
-  align-items: start;
 }
 
 .column {
   display: grid;
-  gap: 10px;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 10px;
   padding: 14px;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 18px;
 }
 
-.column.picked {
+.column[data-picked] {
   border-color: var(--ink);
   box-shadow: 0 0 0 2px var(--ink);
 }
@@ -112,6 +132,7 @@ p {
 .letter {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -121,7 +142,16 @@ p {
   font-size: 13px;
 }
 
+.store {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .pick-badge {
+  margin-left: auto;
   font-size: 12px;
   font-weight: 700;
   padding: 3px 10px;
@@ -129,9 +159,11 @@ p {
   background: #f5c26b;
 }
 
+/* The whole try-on, never cropped, and never so tall that its facts leave the screen. */
 .frame {
   position: relative;
-  display: block;
+  display: grid;
+  place-items: center;
   width: 100%;
   padding: 0;
   border: none;
@@ -145,6 +177,25 @@ p {
   display: block;
   width: 100%;
   height: auto;
+  max-height: 62vh;
+  object-fit: contain;
+}
+
+.price {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.price.missing {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.card-cell {
+  display: grid;
+  align-content: start;
+  gap: 8px;
 }
 
 .badge {
@@ -173,12 +224,35 @@ p {
 
 .actions {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
 }
 
 .actions a {
   color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.actions a:hover {
+  text-decoration: underline;
+}
+
+/* Narrow windows: one item per row, each in its own grid. */
+@media (max-width: 720px) {
+  .columns {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    row-gap: 20px;
+  }
+
+  .column {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
 }
 
 button.link {
