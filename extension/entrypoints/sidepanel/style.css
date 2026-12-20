@@ -76,8 +76,55 @@ button.link {
 
 .onboarding {
   display: grid;
-  gap: 20px;
-  padding: 20px 16px;
+  gap: 16px;
+  padding: 20px 16px 28px;
+}
+
+.steps {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.steps .dot {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.steps .current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.steps .current .dot,
+.steps .done .dot {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.waiting {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fdf3df;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .step {
@@ -89,49 +136,124 @@ button.link {
   display: flex;
   gap: 10px;
   align-items: flex-start;
+  cursor: pointer;
 }
 
 .check input {
-  margin-top: 3px;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
   accent-color: var(--ink);
 }
 
-.fine {
+/* The privacy facts are read at the moment of agreeing, so they get readable type. */
+.trust,
+.photo-tips {
+  font-size: 13px;
+}
+
+.trust {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.trust-title {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.trust ul,
+.photo-tips ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-left: 18px;
+  color: #374151;
+}
+
+.hint {
   font-size: 12px;
   color: var(--muted);
 }
 
-.tips {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--muted);
+.photo-picker {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  gap: 14px;
+  align-items: start;
 }
 
-.photo-preview {
-  width: 140px;
+.photo-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
   aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid var(--line);
+  overflow: hidden;
+  border: 1.5px dashed var(--muted);
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
 }
 
-.file input {
+.photo-frame.chosen {
+  border-style: solid;
+  border-color: var(--line);
+}
+
+.photo-frame input {
   position: absolute;
   opacity: 0;
   width: 1px;
   height: 1px;
 }
 
-.file span {
-  display: inline-block;
-  border: 1px dashed var(--muted);
-  border-radius: 12px;
-  padding: 10px 14px;
-  cursor: pointer;
+.photo-frame:focus-within {
+  outline: 3px solid #7c9cff;
+  outline-offset: 2px;
 }
 
-.file input:focus-visible + span {
-  outline: 3px solid #7c9cff;
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.change {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(17 17 17 / 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* Fitting room */

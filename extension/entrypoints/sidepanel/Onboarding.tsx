@@ -12,18 +12,40 @@ const CONSENTS = [
   },
 ] as const;
 
+/** What really happens to the photo (see CLAUDE.md "Secrets and data" and the Groq rules). */
+const PHOTO_HANDLING = [
+  "It stays on this device. FitCheck's server keeps only an ID for it.",
+  'It goes to Clothsy AI only to make try-ons. Clothsy deletes uploads within 90 days.',
+  "It's never sent to the AI that writes decision cards.",
+  'Finished try-ons are saved, so reopening them is free.',
+];
+
 const PHOTO_TIPS = ['Full length, head to feet', 'Facing the camera', 'Just you in the photo', 'Plain background, good light', 'Fitted clothes'];
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function Onboarding({ session, waiting }: { session?: Session; waiting: number }) {
+  const step = session ? 2 : 1;
   return (
     <main className="onboarding">
       <header>
         <h1>FitCheck</h1>
         <p className="muted">Try on across stores, decide in one place.</p>
       </header>
-      {session ? <PhotoStep session={session} waiting={waiting} /> : <ConsentStep />}
+      <ol className="steps" aria-label="Setup steps">
+        <li className={step > 1 ? 'done' : 'current'} aria-current={step === 1 ? 'step' : undefined}>
+          <span className="dot">{step > 1 ? '✓' : '1'}</span> Consent
+        </li>
+        <li className={step === 2 ? 'current' : ''} aria-current={step === 2 ? 'step' : undefined}>
+          <span className="dot">2</span> Your photo
+        </li>
+      </ol>
+      {waiting > 0 && (
+        <p className="waiting" role="status">
+          {waiting === 1 ? '1 try-on is' : `${waiting} try-ons are`} waiting for your photo.
+        </p>
+      )}
+      {session ? <PhotoStep session={session} /> : <ConsentStep />}
     </main>
   );
 }
@@ -55,19 +77,28 @@ function ConsentStep() {
           <span>{text}</span>
         </label>
       ))}
-      <p className="fine">
-        Your photo stays on this device. FitCheck sends it to Clothsy AI only to make try-ons, and Clothsy deletes uploads
-        within 90 days. Finished previews are saved so reopening them is free.
-      </p>
+      <div className="trust">
+        <p className="trust-title">How your photo is handled</p>
+        <ul>
+          {PHOTO_HANDLING.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </div>
       <button type="button" className="primary" disabled={!allChecked || busy} onClick={submit}>
         {busy ? 'Setting up…' : 'Continue'}
       </button>
-      {error && <p className="error">{error}</p>}
+      {!allChecked && <p className="hint">Tick all three to continue.</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
 
-function PhotoStep({ session, waiting }: { session: Session; waiting: number }) {
+function PhotoStep({ session }: { session: Session }) {
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -100,26 +131,44 @@ function PhotoStep({ session, waiting }: { session: Session; waiting: number }) 
 
   return (
     <section className="step">
-      <h2>Add your photo</h2>
-      <ul className="tips">
-        {PHOTO_TIPS.map((tip) => (
-          <li key={tip}>{tip}</li>
-        ))}
-      </ul>
-      {preview && <img className="photo-preview" src={preview} alt="Your photo" />}
-      <label className="file">
-        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => choose(e.target.files?.[0])} />
-        <span>{file ? 'Choose a different photo' : 'Choose a photo'}</span>
-      </label>
+      <h2>Add a full-length photo of you</h2>
+      <div className="photo-picker">
+        {/* The whole frame opens the file chooser; once chosen it shows the photo. */}
+        <label className={preview ? 'photo-frame chosen' : 'photo-frame'}>
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => choose(e.target.files?.[0])} />
+          {preview ? (
+            <>
+              <img src={preview} alt="Your photo" />
+              <span className="change">Change</span>
+            </>
+          ) : (
+            <span className="placeholder">
+              <span className="plus" aria-hidden="true">
+                +
+              </span>
+              Choose a photo
+            </span>
+          )}
+        </label>
+        <div className="photo-tips">
+          <p className="trust-title">Works best</p>
+          <ul>
+            {PHOTO_TIPS.map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p className="hint">Location data in the photo is removed before upload.</p>
       <button type="button" className="primary" disabled={!file || busy} onClick={save}>
-        {busy ? 'Saving…' : 'Use this photo'}
+        {busy ? 'Uploading your photo…' : 'Use this photo'}
       </button>
-      {waiting > 0 && (
-        <p className="muted">
-          {waiting === 1 ? '1 item renders' : `${waiting} items render`} as soon as your photo is in.
+      {!file && <p className="hint">Choose a photo to continue.</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
         </p>
       )}
-      {error && <p className="error">{error}</p>}
     </section>
   );
 }
