@@ -48,6 +48,10 @@ async function request<T>(path: string, { token, json, form }: RequestOptions = 
     throw new ApiError(0, 'NETWORK', "Can't reach the FitCheck API. Is it running?");
   }
   const data = (await res.json().catch(() => null)) as (T & Partial<ApiErrorBody>) | null;
+  // Every FitCheck API error is JSON with a code. Anything else is another server on that address.
+  if (!res.ok && !data?.code) {
+    throw new ApiError(res.status, 'NETWORK', `${API_BASE_URL} isn't the FitCheck API (HTTP ${res.status}). Is pnpm dev:web running?`);
+  }
   if (!res.ok) {
     const retryAfter = Number(res.headers.get('retry-after')) || undefined;
     throw new ApiError(res.status, data?.code ?? 'INTERNAL_ERROR', data?.error ?? `Request failed (HTTP ${res.status}).`, retryAfter);

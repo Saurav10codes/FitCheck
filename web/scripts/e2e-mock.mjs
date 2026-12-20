@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const WEB = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const DIR = new URL('./fixtures', import.meta.url).pathname;
-const BASE = process.argv[2] ?? 'http://localhost:3000';
+const BASE = process.argv[2] ?? 'http://localhost:3210';
 const { createClient } = createRequire(`${WEB}/package.json`)('@supabase/supabase-js');
 process.loadEnvFile(`${WEB}/.env.local`);
 

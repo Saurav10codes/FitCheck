@@ -75,7 +75,7 @@ Save every plan, design note or next-steps list as a markdown file in the docs f
 FitCheck is a Chrome MV3 extension (`extension/`: WXT + React + TypeScript) plus a Next.js app on Vercel (`web/`: companion site + API proxy, Supabase Postgres + Storage). Shoppers try on garments from Zara, H&M, Myntra and Uniqlo product pages through the Clothsy AI API, compare up to 3 items across stores, and get cited Decision Cards from Groq (`qwen/qwen3.8-27b`). Full plan: `docs/PLAN.md`. Hackathon deadline Dec 31, 2026; judging Jan 1–8, 2027, so keep the deployed backend working through Jan 8.
 
 **Commands** (run from the repo root)
-- `pnpm dev:web`: API and site on http://localhost:3000. `pnpm dev:ext`: extension with hot reload in a separate Chrome profile.
+- `pnpm dev:web`: API and site on http://localhost:3210 (a fixed port: 3000 is often taken by other projects, and Next would silently move). The extension calls `API_BASE_URL` in `extension/lib/config.ts`. `pnpm dev:ext`: extension with hot reload in a separate Chrome profile.
 - `pnpm --filter extension build`: unpacked build in `extension/.output/chrome-mv3`; load it in chrome://extensions with Load unpacked.
 - `pnpm test`, `pnpm typecheck`, `pnpm lint`: every package. `pnpm --filter web check:clothsy`: Clothsy key and credit balance (a free call).
 - `pnpm --filter web e2e:mock`: every API route against real Supabase, with the server started in mock mode (`CLOTHSY_MODE=mock pnpm dev:web`). It refuses to run in live mode and deletes what it creates.
