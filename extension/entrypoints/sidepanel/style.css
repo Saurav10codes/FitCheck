@@ -354,3 +354,36 @@ button.pin.on {
 .thumb.current {
   border-color: var(--ink);
 }
+
+/* Live chip and access code */
+
+.chip.live {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.access {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.access summary {
+  cursor: pointer;
+  text-align: center;
+}
+
+.access form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.access input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-transform: uppercase;
+}

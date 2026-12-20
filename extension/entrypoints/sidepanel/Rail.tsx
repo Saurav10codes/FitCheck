@@ -15,9 +15,11 @@ interface RailProps {
   onCompare(): void;
   onRemove(item: RailItem): void;
   onChangePhoto(): void;
+  /** Throws with a readable message when the code is refused. */
+  onRedeem(code: string): Promise<void>;
 }
 
-export function Rail({ items, pins, person, me, onCompare, onChangePhoto, ...actions }: RailProps) {
+export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRedeem, ...actions }: RailProps) {
   const [now, setNow] = useState(Date.now());
   const rendering = items.some((item) => item.status === 'pending' || item.status === 'preparing');
   useEffect(() => {
@@ -37,6 +39,11 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, ...act
         {me?.mode === 'mock' && (
           <span className="chip mock" title="Results are watermarked placeholders, not real try-ons">
             Mock mode
+          </span>
+        )}
+        {me?.mode === 'live' && (
+          <span className="chip live" title="Live try-ons this install can still start">
+            Live · {me.liveRemaining} left
           </span>
         )}
         <button type="button" className="link" onClick={onChangePhoto}>
@@ -73,7 +80,48 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, ...act
       )}
 
       <p className="caution">Try-ons are AI-generated previews. Fit, colour and drape may differ from the real garment.</p>
+      <AccessCode onRedeem={onRedeem} />
     </main>
+  );
+}
+
+/** Judges and the owner unlock live try-ons with an access code. */
+function AccessCode({ onRedeem }: Pick<RailProps, 'onRedeem'>) {
+  const [code, setCode] = useState('');
+  const [state, setState] = useState<{ busy?: boolean; error?: string; done?: boolean }>({});
+  const submit = async () => {
+    setState({ busy: true });
+    try {
+      await onRedeem(code);
+      setCode('');
+      setState({ done: true });
+    } catch (error) {
+      setState({ error: error instanceof Error ? error.message : String(error) });
+    }
+  };
+  return (
+    <details className="access">
+      <summary>Have an access code?</summary>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <input
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          placeholder="Access code"
+          autoComplete="off"
+          aria-label="Access code"
+        />
+        <button type="submit" disabled={code.trim().length < 8 || state.busy}>
+          Unlock
+        </button>
+      </form>
+      {state.done && <p className="muted small">Live try-ons unlocked.</p>}
+      {state.error && <p className="error small">{state.error}</p>}
+    </details>
   );
 }
 
@@ -131,7 +179,12 @@ function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseIma
                 : ''}
           </p>
         )}
-        {broken && <p className="error small">{item.message}</p>}
+        {broken && (
+          <p className="error small">
+            {item.message}
+            {item.errorCode === 'QUOTA_EXCEEDED' && ' Enter an access code at the bottom of this panel.'}
+          </p>
+        )}
         <div className="actions">
           {done && (
             <button

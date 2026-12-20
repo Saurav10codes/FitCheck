@@ -5,6 +5,7 @@ import {
   type InstallResponse,
   type MeResponse,
   type PersonUploadResponse,
+  type RedeemResponse,
   type TryOnRequest,
   type TryOnResponse,
 } from '@fitcheck/shared/contract';
@@ -26,6 +27,9 @@ export interface TryOnServiceDeps {
   clothsy: ClothsyClient;
   creditFloor: number;
   defaultLiveQuota: number;
+  /** Access code (upper case) → live try-ons it unlocks. */
+  judgeCodes?: Map<string, number>;
+  judgeCodeMaxInstalls?: number;
   now?: () => number;
 }
 
@@ -69,6 +73,21 @@ export class TryOnService {
 
   me(install: Install): MeResponse {
     return { installId: install.id, mode: this.clothsy.mode, liveRemaining: install.liveRemaining };
+  }
+
+  /** Unlocks live try-ons for a judge or the owner, and exempts the install from the credit floor. */
+  async redeem(install: Install, code: string): Promise<RedeemResponse> {
+    const normalized = code.trim().toUpperCase();
+    const bonus = this.deps.judgeCodes?.get(normalized);
+    if (!bonus) throw new ApiError(400, 'INVALID_CODE', "That code isn't valid.");
+    const liveRemaining = await this.store.redeemJudgeCode(
+      install.id,
+      sha256Hex(normalized),
+      bonus,
+      this.deps.judgeCodeMaxInstalls ?? 2,
+    );
+    if (liveRemaining < 0) throw new ApiError(409, 'INVALID_CODE', 'This code is already in use on other installs.');
+    return { liveRemaining };
   }
 
   /** Uploads the shopper photo to Clothsy. Only its hash and Clothsy id are kept, never the photo. */

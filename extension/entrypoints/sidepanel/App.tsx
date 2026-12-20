@@ -42,9 +42,16 @@ export default function App() {
     return () => browser.storage.onChanged.removeListener(onChanged);
   }, []);
 
+  // Mode (mock or live) and live try-ons left. Re-read when the panel regains focus (the server may have
+  // restarted in another mode) and whenever another try-on finishes (it used up quota).
+  const finished = items.filter((item) => item.status === 'success').length;
   useEffect(() => {
-    if (session) api.me(session.token).then(setMe, () => setMe(undefined));
-  }, [session]);
+    if (!session) return;
+    const refresh = () => void api.me(session.token).then(setMe, () => setMe(undefined));
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [session, finished]);
 
   // Poll rendering items and refresh result links about to expire. The API coalesces polls per job.
   useEffect(() => {
@@ -116,6 +123,10 @@ export default function App() {
         await unpin(item.garmentKey);
       }}
       onChangePhoto={() => void storage.removePerson()}
+      onRedeem={async (code) => {
+        const { liveRemaining } = await api.redeem(session.token, code);
+        setMe((current) => (current ? { ...current, liveRemaining } : current));
+      }}
     />
   );
 }

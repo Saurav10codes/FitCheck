@@ -53,6 +53,11 @@ export interface TryOnStore {
   /** Atomically takes one live try-on; false when none are left. */
   consumeLiveTryOn(installId: string): Promise<boolean>;
   refundLiveTryOn(installId: string): Promise<void>;
+  /**
+   * Adds `bonus` live try-ons and judge status, once per install and code, for at most `maxInstalls`
+   * installs per code. Returns the install's live try-ons left, or -1 when the code is used up.
+   */
+  redeemJudgeCode(installId: string, codeHash: string, bonus: number, maxInstalls: number): Promise<number>;
 
   upsertPersonImage(row: PersonImage): Promise<void>;
   findPersonImage(installId: string, personHash: string): Promise<PersonImage | null>;

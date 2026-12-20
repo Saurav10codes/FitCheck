@@ -29,6 +29,15 @@ export function createSupabaseStore(url: string, secretKey: string): TryOnStore 
       const { error } = await db.rpc('refund_live_try_on', { p_install: installId });
       check(null, error);
     },
+    async redeemJudgeCode(installId, codeHash, bonus, maxInstalls) {
+      const { data, error } = await db.rpc('redeem_judge_code', {
+        p_install: installId,
+        p_code_hash: codeHash,
+        p_bonus: bonus,
+        p_max_installs: maxInstalls,
+      });
+      return check(data, error) as number;
+    },
 
     async upsertPersonImage(row) {
       const { error } = await db.from('person_images').upsert({

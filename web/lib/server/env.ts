@@ -13,6 +13,10 @@ const schema = z
     CREDIT_FLOOR: z.coerce.number().int().min(0).default(6),
     /** Live try-ons a new install gets. 0 on the public build: cache hits and mock only. */
     DEFAULT_LIVE_QUOTA: z.coerce.number().int().min(0).default(0),
+    /** Access codes for judges and the owner: `CODE:liveTryOns,CODE2:liveTryOns`. */
+    JUDGE_CODES: z.string().default(''),
+    /** How many installs may redeem one code (a judge may reinstall once). */
+    JUDGE_CODE_MAX_INSTALLS: z.coerce.number().int().min(1).default(2),
   })
   .refine((env) => env.CLOTHSY_MODE !== 'live' || !!env.CLOTHSY_API_KEY, {
     message: 'CLOTHSY_API_KEY is required when CLOTHSY_MODE=live',
@@ -20,6 +24,19 @@ const schema = z
   });
 
 export type Env = z.infer<typeof schema>;
+
+/** Parses `CODE:liveTryOns,…` into code (upper case) → live try-ons. Malformed entries are an error. */
+export function parseJudgeCodes(raw: string): Map<string, number> {
+  const codes = new Map<string, number>();
+  for (const entry of raw.split(',').map((part) => part.trim()).filter(Boolean)) {
+    const match = /^([A-Za-z0-9-]{8,64}):(\d{1,3})$/.exec(entry);
+    if (!match?.[1] || !match[2] || Number(match[2]) < 1) {
+      throw new Error('JUDGE_CODES entries must look like CODE:3 (code of 8–64 letters, digits or dashes).');
+    }
+    codes.set(match[1].toUpperCase(), Number(match[2]));
+  }
+  return codes;
+}
 
 let parsed: Env | undefined;
 

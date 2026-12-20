@@ -7,6 +7,7 @@ import {
   type InstallResponse,
   type MeResponse,
   type PersonUploadResponse,
+  type RedeemResponse,
   type TryOnRequest,
   type TryOnResponse,
 } from '@fitcheck/shared/contract';
@@ -65,6 +66,7 @@ export const api = {
   startTryOn: (token: string, body: TryOnRequest) => request<TryOnResponse>('/tryons', { token, json: body }),
   getTryOn: (token: string, jobId: string) => request<TryOnResponse>(`/tryons/${jobId}`, { token }),
   me: (token: string) => request<MeResponse>('/me', { token }),
+  redeem: (token: string, code: string) => request<RedeemResponse>('/redeem', { token, json: { code } }),
 };
 
 export type Api = typeof api;

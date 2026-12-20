@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMockClothsy } from './clothsy/mock';
 import { type ClothsyClient, ClothsyFailure } from './clothsy/types';
+import { parseJudgeCodes } from './server/env';
 import { createMemoryStore } from './store/memory';
 import { idempotencyKey, TryOnService } from './tryon-service';
 
@@ -29,7 +30,15 @@ async function setup({
     create: vi.spyOn(clothsy, 'createTryOn'),
     poll: vi.spyOn(clothsy, 'getTryOn'),
   };
-  const service = new TryOnService({ store: memory.store, clothsy, creditFloor, defaultLiveQuota: liveQuota, now });
+  const service = new TryOnService({
+    store: memory.store,
+    clothsy,
+    creditFloor,
+    defaultLiveQuota: liveQuota,
+    judgeCodes: parseJudgeCodes('JUDGE-ALPHA-7Q2:3,owner-demo-k9x4:10'),
+    judgeCodeMaxInstalls: 2,
+    now,
+  });
 
   const { token } = await service.createInstall();
   const signIn = () =>
@@ -176,6 +185,45 @@ describe('TryOnService', () => {
     advance(10_000);
     vi.spyOn(clothsy, 'getTryOn').mockRejectedValueOnce(new ClothsyFailure(429, 'RATE_LIMITED', 'Slow down', 2));
     expect(await service.getTryOn(install, jobId)).toMatchObject({ status: 'pending' });
+  });
+
+  it('unlocks live try-ons with an access code and exempts the install from the credit floor', async () => {
+    const { service, install, request, signIn } = await setup({ mode: 'live', credits: 6 });
+    await expect(service.startTryOn(install, request)).rejects.toMatchObject({ code: 'DEMO_MODE' });
+
+    expect(await service.redeem(install, ' judge-alpha-7q2 ')).toEqual({ liveRemaining: 3 });
+    const judge = await signIn();
+    expect(judge).toMatchObject({ isJudge: true, liveRemaining: 3 });
+    await expect(service.startTryOn(judge, request)).resolves.toMatchObject({ status: 'pending', mode: 'live' });
+    // Redeeming the same code again adds nothing.
+    expect(await service.redeem(judge, 'JUDGE-ALPHA-7Q2')).toEqual({ liveRemaining: 2 });
+  });
+
+  it('rejects unknown codes and codes used on too many installs', async () => {
+    const { service, install } = await setup();
+    await expect(service.redeem(install, 'NOT-A-REAL-CODE')).rejects.toMatchObject({ status: 400, code: 'INVALID_CODE' });
+
+    const others = await Promise.all([service.createInstall(), service.createInstall()]);
+    const signIn = (token: string) =>
+      service.authenticate(new Request('http://test/api', { headers: { authorization: `Bearer ${token}` } }));
+    await service.redeem(install, 'OWNER-DEMO-K9X4');
+    await service.redeem(await signIn(others[0].token), 'OWNER-DEMO-K9X4');
+    await expect(service.redeem(await signIn(others[1].token), 'OWNER-DEMO-K9X4')).rejects.toMatchObject({
+      status: 409,
+      code: 'INVALID_CODE',
+    });
+  });
+
+  it('parses access codes and refuses malformed ones', () => {
+    expect(parseJudgeCodes('')).toEqual(new Map());
+    expect(parseJudgeCodes('abc-defgh:3, OWNER-1234567:10')).toEqual(
+      new Map([
+        ['ABC-DEFGH', 3],
+        ['OWNER-1234567', 10],
+      ]),
+    );
+    expect(() => parseJudgeCodes('short:3')).toThrow();
+    expect(() => parseJudgeCodes('LONG-ENOUGH-CODE')).toThrow();
   });
 
   it('rejects requests without a valid install token', async () => {

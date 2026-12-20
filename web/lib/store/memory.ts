@@ -10,6 +10,7 @@ export function createMemoryStore(now: () => number = Date.now) {
   const jobs = new Map<string, Job>();
   const lastPolled = new Map<string, number>();
   const objects = new Map<string, { bytes: Uint8Array; contentType: string }>();
+  const redemptions = new Map<string, Set<string>>();
   const key = (...parts: string[]) => parts.join('|');
 
   const store: TryOnStore = {
@@ -31,6 +32,19 @@ export function createMemoryStore(now: () => number = Date.now) {
     async refundLiveTryOn(installId) {
       const install = installs.get(installId);
       if (install) install.liveRemaining++;
+    },
+    async redeemJudgeCode(installId, codeHash, bonus, maxInstalls) {
+      const install = installs.get(installId);
+      if (!install) throw new Error(`Unknown install ${installId}`);
+      const used = redemptions.get(codeHash) ?? new Set<string>();
+      if (!used.has(installId)) {
+        if (used.size >= maxInstalls) return -1;
+        used.add(installId);
+        redemptions.set(codeHash, used);
+        install.liveRemaining += bonus;
+        install.isJudge = true;
+      }
+      return install.liveRemaining;
     },
 
     async upsertPersonImage(row) {

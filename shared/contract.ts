@@ -30,6 +30,8 @@ export const ERROR_CODES = [
   /** Live try-ons are paused (credit floor reached or no credits). */
   'DEMO_MODE',
   'RATE_LIMITED',
+  /** The access code is unknown or already used on its maximum number of installs. */
+  'INVALID_CODE',
   'UPSTREAM_ERROR',
   'INTERNAL_ERROR',
 ] as const;
@@ -97,6 +99,13 @@ export interface TryOnResponse {
   resultUrl?: string;
   message?: string;
   latencyMs?: number;
+}
+
+/** POST /redeem: a judge or owner access code that unlocks live try-ons. */
+export const redeemRequest = z.object({ code: z.string().trim().min(8).max(64) });
+
+export interface RedeemResponse {
+  liveRemaining: number;
 }
 
 /** GET /me */
