@@ -226,6 +226,29 @@ describe('TryOnService', () => {
     expect(() => parseJudgeCodes('LONG-ENOUGH-CODE')).toThrow();
   });
 
+  it('deletes an install with its stored photos, results and cache, and nothing of anyone else', async () => {
+    const { service, install, request, advance, memory, signIn } = await setup({ mode: 'live', liveQuota: 1 });
+    const { jobId } = await service.startTryOn(install, request);
+    advance(10_000);
+    await service.getTryOn(install, jobId);
+
+    const other = await service.createInstall();
+    const otherInstall = await service.authenticate(
+      new Request('http://test/api', { headers: { authorization: `Bearer ${other.token}` } }),
+    );
+    await service.uploadGarment(otherInstall, GARMENT, { garmentKey: 'hm:1', title: 'Blazer' });
+
+    expect([...memory.objects.keys()].some((p) => p.startsWith('results/'))).toBe(true);
+    await service.deleteInstall(install);
+
+    await expect(signIn()).rejects.toMatchObject({ status: 401 });
+    expect(memory.cache.size).toBe(0);
+    const left = [...memory.objects.keys()];
+    expect(left).toHaveLength(1);
+    expect(left[0]).toMatch(new RegExp(`^garments/${otherInstall.id}/`));
+    expect(memory.installs.has(otherInstall.id)).toBe(true);
+  });
+
   it('rejects requests without a valid install token', async () => {
     const { service } = await setup();
     const request = new Request('http://test/api', { headers: { authorization: 'Bearer fc_nope' } });

@@ -19,9 +19,10 @@ interface RailProps {
   onChangePhoto(): void;
   /** Throws with a readable message when the code is refused. */
   onRedeem(code: string): Promise<void>;
+  onDeleteData(): void;
 }
 
-export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRedeem, ...actions }: RailProps) {
+export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRedeem, onDeleteData, ...actions }: RailProps) {
   const [now, setNow] = useState(Date.now());
   const rendering = items.some((item) => item.status === 'pending' || item.status === 'preparing');
   useEffect(() => {
@@ -76,6 +77,9 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRede
 
       <p className="caution">Try-ons are AI-generated previews. Fit, colour and drape may differ from the real garment.</p>
       <AccessCode onRedeem={onRedeem} />
+      <button type="button" className="delete-data" onClick={onDeleteData}>
+        Delete my data
+      </button>
     </main>
   );
 }

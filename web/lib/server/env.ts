@@ -22,6 +22,8 @@ const schema = z
     GROQ_API_KEY: z.string().optional(),
     /** Needs image input and strict JSON-schema output on Groq. */
     GROQ_MODEL: z.string().default('qwen/qwen3.8-27b'),
+    /** Vercel sends it as a Bearer token on cron requests; the keep-alive route requires it. */
+    CRON_SECRET: z.string().optional(),
   })
   .refine((env) => env.CLOTHSY_MODE !== 'live' || !!env.CLOTHSY_API_KEY, {
     message: 'CLOTHSY_API_KEY is required when CLOTHSY_MODE=live',

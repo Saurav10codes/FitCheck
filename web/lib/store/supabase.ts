@@ -191,6 +191,26 @@ export function createSupabaseStore(url: string, secretKey: string): TryOnStore 
       return toJob(check(data, error));
     },
 
+    async deleteInstallData(installId) {
+      const { data: people, error } = await db.from('person_images').select('person_hash').eq('install_id', installId);
+      const hashes = (check(people, error) ?? []).map((row: { person_hash: string }) => row.person_hash);
+
+      const bucket = db.storage.from(BUCKET);
+      const paths: string[] = [];
+      for (const folder of [`garments/${installId}`, ...hashes.map((hash) => `results/${hash}`)]) {
+        const { data: files, error: listError } = await bucket.list(folder, { limit: 1000 });
+        if (listError) throw new Error(`Storage list failed: ${listError.message}`);
+        paths.push(...(files ?? []).map((file) => `${folder}/${file.name}`));
+      }
+      if (paths.length) {
+        const { error: removeError } = await bucket.remove(paths);
+        if (removeError) throw new Error(`Storage remove failed: ${removeError.message}`);
+      }
+      if (hashes.length) check(null, (await db.from('tryon_cache').delete().in('person_hash', hashes)).error);
+      // Uploads, jobs and redemptions cascade from the install.
+      check(null, (await db.from('installs').delete().eq('id', installId)).error);
+    },
+
     async findCard(cacheKey) {
       const { data, error } = await db.from('decision_cards').select('payload').eq('cache_key', cacheKey).maybeSingle();
       return (check(data, error)?.payload as unknown) ?? null;

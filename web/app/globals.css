@@ -1,26 +1,25 @@
 @import "tailwindcss";
 
+/* The extension's tokens, so the site and the side panel look like one product. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #fafaf9;
+  --ink: #111111;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #f5c26b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
 }

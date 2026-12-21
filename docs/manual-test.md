@@ -30,6 +30,7 @@ _Run after extension changes. Mock mode spends no credits._
 | 16 | Press **Try on** on a product, wait for it to render | A **Decision card** line appears under the item (after "Reading the product page…"). Opened, each line has source chips; hovering one shows the page text it cites. No percentages or scores. |
 | 17 | Click a finished try-on image | It opens full screen with the **AI-generated preview** label. **×**, Esc or a click outside closes it. |
 | 18 | Pin 2–3 items with cards, open **Compare side by side** | Each try-on shows whole, rows (title, price, card lines) line up across columns. **FitCheck's pick** names the item with a one-line reason; **Why** opens the reasons with "B · S2"-style chips. The picked column is outlined and marked **Pick**. Clicking an image opens it full screen. |
+| 19 | At the bottom of the panel, press **Delete my data** and confirm | The panel returns to onboarding. Your try-ons are gone from the panel and, on the server, from storage (the e2e cleanup check confirms rows are removed). |
 
 ## Live smoke test (Day 5): spends real credits
 

@@ -635,3 +635,15 @@ button.zoom {
 .decision .decision-card {
   padding-top: 6px;
 }
+
+/* Delete my data */
+
+.delete-data {
+  justify-self: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-size: 12px;
+  text-decoration: underline;
+}

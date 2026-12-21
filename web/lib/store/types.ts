@@ -77,6 +77,12 @@ export interface TryOnStore {
   countPendingJobs(): Promise<number>;
   finishJob(jobId: string, outcome: JobOutcome): Promise<Job>;
 
+  /**
+   * Delete my data: the install with its uploads, jobs and redemptions, its stored garment photos,
+   * and the try-on results and cache rows for its photos. Decision Cards are about products, not people.
+   */
+  deleteInstallData(installId: string): Promise<void>;
+
   /** Cached Decision Cards and verdicts, by content hash. */
   findCard(cacheKey: string): Promise<unknown | null>;
   saveCard(cacheKey: string, kind: 'card' | 'verdict', payload: unknown, model: string, promptVersion: string): Promise<void>;

@@ -1,7 +1,7 @@
 import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
-import { refreshBadge, startBackgroundPolling } from '@/lib/badge';
+import { BACKGROUND_POLL_ALARM, refreshBadge, startBackgroundPolling } from '@/lib/badge';
 import { fetchCard } from '@/lib/cards-flow';
 import { flowDeps } from '@/lib/flow-deps';
 import { MAX_PINS, type Person, type RailItem, type Session, storage } from '@/lib/storage';
@@ -148,6 +148,21 @@ export default function App() {
         await unpin(item.garmentKey);
       }}
       onChangePhoto={() => void storage.removePerson()}
+      onDeleteData={async () => {
+        const sure = window.confirm(
+          'Delete your photo, try-ons and decision cards from FitCheck? This removes them from our server and this browser.',
+        );
+        if (!sure) return;
+        try {
+          await api.deleteMe(session.token);
+        } catch (error) {
+          window.alert(`Couldn't delete your data: ${error instanceof Error ? error.message : String(error)}`);
+          return;
+        }
+        await browser.alarms.clear(BACKGROUND_POLL_ALARM);
+        await browser.storage.local.clear();
+        await refreshBadge();
+      }}
       onRedeem={async (code) => {
         const { liveRemaining } = await api.redeem(session.token, code);
         setMe((current) => (current ? { ...current, liveRemaining } : current));

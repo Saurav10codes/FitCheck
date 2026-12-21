@@ -1,5 +1,4 @@
 import { defineConfig } from 'wxt';
-import { API_BASE_URL } from './lib/config';
 
 // Day-1 spike build: wildcard subdomains let the spikes discover each store's real image
 // hosts. Narrow these to the confirmed hosts before building the release zip (docs/PLAN.md §9).
@@ -11,6 +10,9 @@ const STORE_AND_CDN_HOSTS = [
   'https://*.myntassets.com/*',
   'https://*.uniqlo.com/*',
 ];
+
+// Same value as lib/config.ts (which reads it at build time through import.meta.env).
+const API_BASE_URL = process.env.WXT_API_BASE_URL || 'http://localhost:3210';
 
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],

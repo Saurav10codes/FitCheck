@@ -36,9 +36,10 @@ interface RequestOptions {
   token?: string;
   json?: unknown;
   form?: FormData;
+  method?: 'DELETE';
 }
 
-async function request<T>(path: string, { token, json, form }: RequestOptions = {}): Promise<T> {
+async function request<T>(path: string, { token, json, form, method }: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (token) headers.authorization = `Bearer ${token}`;
   if (json !== undefined) headers['content-type'] = 'application/json';
@@ -49,7 +50,7 @@ async function request<T>(path: string, { token, json, form }: RequestOptions = 
   let res: Response | undefined;
   for (let attempt = 1; !res; attempt++) {
     try {
-      res = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, { method: body ? 'POST' : 'GET', headers, body });
+      res = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, { method: method ?? (body ? 'POST' : 'GET'), headers, body });
     } catch (error) {
       if (attempt >= NETWORK_ATTEMPTS) {
         const reason = error instanceof Error ? error.message : String(error);
@@ -88,6 +89,7 @@ export const api = {
   startTryOn: (token: string, body: TryOnRequest) => request<TryOnResponse>('/tryons', { token, json: body }),
   getTryOn: (token: string, jobId: string) => request<TryOnResponse>(`/tryons/${jobId}`, { token }),
   me: (token: string) => request<MeResponse>('/me', { token }),
+  deleteMe: (token: string) => request<null>('/me', { token, method: 'DELETE' }),
   redeem: (token: string, code: string) => request<RedeemResponse>('/redeem', { token, json: { code } }),
   card: (token: string, body: CardRequest) => request<DecisionCard>('/cards', { token, json: body }),
   verdict: (token: string, body: VerdictRequest) => request<Verdict>('/verdict', { token, json: body }),

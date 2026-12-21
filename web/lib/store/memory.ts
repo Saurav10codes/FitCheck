@@ -119,6 +119,18 @@ export function createMemoryStore(now: () => number = Date.now) {
       return { ...job };
     },
 
+    async deleteInstallData(installId) {
+      const hashes = [...people.values()].filter((p) => p.installId === installId).map((p) => p.personHash);
+      for (const path of [...objects.keys()]) {
+        if (path.startsWith(`garments/${installId}/`) || hashes.some((h) => path.startsWith(`results/${h}/`))) objects.delete(path);
+      }
+      for (const key of [...cache.keys()]) if (hashes.some((h) => key.startsWith(`${h}|`))) cache.delete(key);
+      for (const [key, row] of people) if (row.installId === installId) people.delete(key);
+      for (const [key, row] of garments) if (row.installId === installId) garments.delete(key);
+      for (const [id, job] of jobs) if (job.installId === installId) jobs.delete(id);
+      installs.delete(installId);
+    },
+
     async findCard(cacheKey) {
       return cards.get(cacheKey) ?? null;
     },

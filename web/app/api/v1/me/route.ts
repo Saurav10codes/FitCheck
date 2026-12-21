@@ -10,3 +10,14 @@ export async function GET(request: Request) {
     return errorResponse(error);
   }
 }
+
+/** Delete my data: the install, its uploads, stored garment photos and try-on results. */
+export async function DELETE(request: Request) {
+  try {
+    const service = tryOnService();
+    await service.deleteInstall(await service.authenticate(request));
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

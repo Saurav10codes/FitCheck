@@ -79,6 +79,7 @@ FitCheck is a Chrome MV3 extension (`extension/`: WXT + React + TypeScript) plus
 - `pnpm --filter extension build`: unpacked build in `extension/.output/chrome-mv3`; load it in chrome://extensions with Load unpacked.
 - `pnpm test`, `pnpm typecheck`, `pnpm lint`: every package. `pnpm --filter web check:clothsy`: Clothsy key and credit balance (a free call).
 - `pnpm --filter web e2e:mock`: every API route against real Supabase, with the server started in mock mode (`CLOTHSY_MODE=mock pnpm dev:web`). It refuses to run in live mode and deletes what it creates.
+- Deploy and release zip: `docs/deploy.md` (`WXT_API_BASE_URL` points the extension at the deployed API).
 - Database changes: add a new file in `web/supabase/migrations/`; the user runs it in the Supabase SQL Editor (the secret key can't run DDL).
 
 **Framework notes**

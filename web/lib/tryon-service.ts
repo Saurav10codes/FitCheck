@@ -75,6 +75,16 @@ export class TryOnService {
     return { installId: install.id, mode: this.clothsy.mode, liveRemaining: install.liveRemaining };
   }
 
+  /** One cheap database query, so the free Supabase project never counts as inactive (it pauses after a week). */
+  async keepAlive(): Promise<number> {
+    return this.store.countPendingJobs();
+  }
+
+  /** Delete my data. Clothsy's own copies of uploads expire on their side (IDs after 24 h). */
+  async deleteInstall(install: Install): Promise<void> {
+    await this.store.deleteInstallData(install.id);
+  }
+
   /** Unlocks live try-ons for a judge or the owner, and exempts the install from the credit floor. */
   async redeem(install: Install, code: string): Promise<RedeemResponse> {
     const normalized = code.trim().toUpperCase();
