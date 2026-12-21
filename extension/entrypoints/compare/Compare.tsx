@@ -93,14 +93,10 @@ export default function Compare() {
 
   return (
     <main>
-      <header>
-        <h1>FitCheck · Compare</h1>
-        {pinned.length >= 2 && <p className="lede">{lede(pinned)}</p>}
-        <p className="muted">Try-ons are AI-generated previews. Fit, colour and drape may differ from the real garment.</p>
-      </header>
+      <h1>Compare</h1>
 
       {pinned.length < 2 ? (
-        <p className="empty">Pin two or three finished try-ons in the FitCheck side panel to compare them here.</p>
+        <p className="empty">Pin 2–3 try-ons in the side panel to compare them.</p>
       ) : (
         <>
           <VerdictBox state={verdict} items={pinned} />
@@ -111,7 +107,7 @@ export default function Compare() {
                 <div className="column-head">
                   <span className="letter">{LETTERS[i]}</span>
                   <span className="store">{storeName(item.product.store)}</span>
-                  {item.garmentKey === pickedKey && <span className="pick-badge">FitCheck's pick</span>}
+                  {item.garmentKey === pickedKey && <span className="pick-badge">Pick</span>}
                 </div>
                 <button type="button" className="frame" aria-label="Show the try-on full size" onClick={() => setZoomed(item)}>
                   <img src={item.resultUrl} alt={`You wearing ${item.product.title} (AI-generated preview)`} />
@@ -124,12 +120,9 @@ export default function Compare() {
                 </p>
                 <div className="card-cell">
                   {item.card ? (
-                    <>
-                      <p className="summary">{item.card.summary}</p>
-                      <DecisionCardView card={item.card} snippets={item.product.snippets} />
-                    </>
+                    <DecisionCardView card={{ ...item.card, unknowns: [] }} snippets={item.product.snippets} />
                   ) : (
-                    <p className="muted">{item.cardFailed ? 'Decision card unavailable.' : 'Reading the product page…'}</p>
+                    <p className="muted">{item.cardFailed ? 'No decision card' : 'Reading the page…'}</p>
                   )}
                 </div>
                 <div className="actions">
@@ -167,14 +160,14 @@ function VerdictBox({ state, items }: { state: VerdictState; items: RailItem[] }
   if (state.status === 'loading') {
     return (
       <section className="verdict waiting" aria-live="polite">
-        <p className="muted">Weighing the decision cards…</p>
+        <p className="muted">Comparing…</p>
       </section>
     );
   }
   if (state.status === 'error') {
     return (
       <section className="verdict waiting" role="alert">
-        <p className="error">Couldn't weigh these items: {state.message}</p>
+        <p className="error">{state.message}</p>
       </section>
     );
   }
@@ -189,35 +182,31 @@ function VerdictBox({ state, items }: { state: VerdictState; items: RailItem[] }
   };
   return (
     <section className="verdict">
-      <p className="eyebrow">FitCheck's take{verdict.model === 'mock' ? ' (mock)' : ''}</p>
-      {pick ? (
-        <p className="pick-line">
-          <span className="letter">{LETTERS[pickIndex]}</span>
-          <strong>{displayTitle(pick.product.title)}</strong>
-          <span className="muted">· {storeName(pick.product.store)}</span>
-        </p>
-      ) : (
-        <p className="pick-line muted">No clear pick</p>
-      )}
-      <h2>{verdict.headline}</h2>
+      <p className="pick-line">
+        <span className="pick-label">FitCheck's pick{verdict.model === 'mock' ? ' (mock)' : ''}</span>
+        {pick ? (
+          <>
+            <span className="letter">{LETTERS[pickIndex]}</span>
+            <strong>{displayTitle(pick.product.title)}</strong>
+            <span className="muted">· {storeName(pick.product.store)}</span>
+          </>
+        ) : (
+          <span className="muted">None</span>
+        )}
+      </p>
+      <p>{verdict.headline}</p>
       {verdict.reasons.length > 0 && (
-        <ul>
-          {verdict.reasons.map((reason, i) => (
-            <li key={i}>
-              {reason.text} {reason.sources.map(chip)}
-            </li>
-          ))}
-        </ul>
+        <details>
+          <summary>Why</summary>
+          <ul>
+            {verdict.reasons.map((reason, i) => (
+              <li key={i}>
+                {reason.text} {reason.sources.map(chip)}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
-      {verdict.tradeoffs.length > 0 && <p className="muted">Trade-offs: {verdict.tradeoffs.join(' ')}</p>}
-      <p className="fine">Based only on what the product pages say. The try-on can't show true fit.</p>
     </section>
   );
-}
-
-/** "3 try-ons from Zara, H&M and Uniqlo" */
-function lede(items: RailItem[]): string {
-  const stores = [...new Set(items.map((item) => storeName(item.product.store)))];
-  const list = stores.length > 1 ? `${stores.slice(0, -1).join(', ')} and ${stores.at(-1)}` : stores[0];
-  return `${items.length} try-ons from ${list}`;
 }
