@@ -11,6 +11,8 @@
 .lightbox figure {
   position: relative;
   margin: 0;
+  overflow: hidden;
+  border-radius: 10px;
 }
 
 .lightbox img {
@@ -21,24 +23,8 @@
   border-radius: 10px;
 }
 
-.lightbox-badge {
-  position: absolute;
-  left: 10px;
-  font: 600 12px/1.3 system-ui, sans-serif;
-  padding: 3px 8px;
-  border-radius: 6px;
-  color: #fff;
-}
 
-.lightbox-badge.ai {
-  bottom: 10px;
-  background: rgb(17 17 17 / 0.75);
-}
 
-.lightbox-badge.mock {
-  top: 10px;
-  background: #b91c1c;
-}
 
 .lightbox-close {
   position: fixed;

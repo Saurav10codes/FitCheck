@@ -204,25 +204,8 @@ p {
   gap: 8px;
 }
 
-.badge {
-  position: absolute;
-  left: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 6px;
-  color: #fff;
-}
 
-.badge.ai {
-  bottom: 10px;
-  background: rgb(17 17 17 / 0.75);
-}
 
-.badge.mock {
-  top: 10px;
-  background: var(--danger);
-}
 
 .actions {
   display: flex;

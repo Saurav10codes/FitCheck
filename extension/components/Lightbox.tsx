@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { AiLabel } from './AiLabel';
 import { BeforeAfter } from './BeforeAfter';
 import './lightbox.css';
 
@@ -60,8 +61,7 @@ export function Lightbox({
         ) : (
           <>
             <img src={src} alt={alt} />
-            <span className="lightbox-badge ai">AI-generated preview</span>
-            {mock && <span className="lightbox-badge mock">Mock</span>}
+            <AiLabel mock={mock} />
           </>
         )}
       </figure>

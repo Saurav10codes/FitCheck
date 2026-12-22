@@ -15,7 +15,7 @@ _Run after extension changes. Mock mode spends no credits._
 | 1 | Open a Zara product page (URL ends in `-p<digits>.html`) | The **Try on** button appears bottom right. It does **not** appear on category, search or home pages. |
 | 2 | Press **Try on** before onboarding | The side panel opens on the consent step. |
 | 3 | Tick the three boxes, press **Continue** | The photo step appears and says 1 item will render when the photo is in. |
-| 4 | Choose a full-length photo, press **Use this photo** | The fitting room shows your photo in the header, a **Mock mode** chip, and the Zara item rendering with a timer. |
+| 4 | Choose a full-length photo, press **Use this photo** | The fitting room shows your photo in the header, a **Mock mode** label, and the Zara item rendering with a timer. |
 | 5 | Wait about 8 s | The item shows the watermarked mock result, an **AI-generated preview** badge, a **Mock** badge and "Rendered in N s". |
 | 6 | Open an H&M product page (`productpage.<digits>.html`) and press **Try on** | The panel stays open and the H&M item is added at the top, then renders. |
 | 7 | Press **Try on** again on the same H&M product | No duplicate item; the panel just stays open. |

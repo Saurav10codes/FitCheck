@@ -1,5 +1,6 @@
 import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useState } from 'react';
+import { AiLabel } from '@/components/AiLabel';
 import { DecisionCardView } from '@/components/DecisionCardView';
 import { Lightbox } from '@/components/Lightbox';
 import { Wordmark } from '@/components/Logo';
@@ -169,8 +170,7 @@ function ItemCard(props: ItemCardProps) {
             <button type="button" className="zoom" aria-label="Show the try-on full size" onClick={() => setZoomed(true)}>
               <img src={item.resultUrl} alt={`You wearing ${title} (AI-generated preview)`} />
             </button>
-            <span className="badge ai">AI-generated preview</span>
-            {item.mode === 'mock' && <span className="badge mock">Mock</span>}
+            <AiLabel mock={item.mode === 'mock'} />
           </>
         ) : (
           <>

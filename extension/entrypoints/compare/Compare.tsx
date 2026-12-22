@@ -1,5 +1,6 @@
 import type { Verdict } from '@fitcheck/shared/contract';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { AiLabel } from '@/components/AiLabel';
 import { DecisionCardView } from '@/components/DecisionCardView';
 import { Lightbox } from '@/components/Lightbox';
 import { LogoMark } from '@/components/Logo';
@@ -122,8 +123,7 @@ export default function Compare() {
                 </div>
                 <button type="button" className="frame" aria-label="Show the try-on full size" onClick={() => setZoomed(item)}>
                   <img src={item.resultUrl} alt={`You wearing ${item.product.title} (AI-generated preview)`} />
-                  <span className="badge ai">AI-generated preview</span>
-                  {item.mode === 'mock' && <span className="badge mock">Mock</span>}
+                  <AiLabel mock={item.mode === 'mock'} />
                 </button>
                 <h2>{displayTitle(item.product.title)}</h2>
                 <p className={item.product.price ? 'price' : 'price missing'}>

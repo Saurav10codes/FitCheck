@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from 'react';
+import { AiLabel } from './AiLabel';
 import './before-after.css';
 
 /**
@@ -18,9 +19,7 @@ export function BeforeAfter({ before, after, alt, mock }: { before: string; afte
       <span className="ba-line" aria-hidden="true">
         <span className="ba-knob">‹ ›</span>
       </span>
-      <span className="ba-label left">Your photo</span>
-      <span className="ba-label right">AI-generated preview</span>
-      {mock && <span className="ba-label mock">Mock</span>}
+      <AiLabel mock={mock} left="Your photo" />
       <input
         className="ba-range"
         type="range"
