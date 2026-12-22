@@ -2,6 +2,7 @@ import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useState } from 'react';
 import { DecisionCardView } from '@/components/DecisionCardView';
 import { Lightbox } from '@/components/Lightbox';
+import { Wordmark } from '@/components/Logo';
 import { displayTitle, formatPrice, storeName } from '@/lib/format';
 import { MAX_PINS, type Person, type RailItem } from '@/lib/storage';
 
@@ -41,7 +42,9 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRede
           </span>
         </button>
         <div className="grow">
-          <h1>FitCheck</h1>
+          <h1>
+            <Wordmark size={18} />
+          </h1>
           <p className="muted">Your fitting room</p>
         </div>
         {me?.mode === 'mock' && (
@@ -69,6 +72,7 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRede
               now={now}
               pinned={pins.includes(item.garmentKey)}
               pinsFull={pins.length >= MAX_PINS}
+              person={person}
               {...actions}
             />
           ))}
@@ -129,9 +133,11 @@ interface ItemCardProps extends Pick<RailProps, 'onRetry' | 'onCheckAgain' | 'on
   now: number;
   pinned: boolean;
   pinsFull: boolean;
+  /** The current photo: the full-screen view becomes a before/after slider when it made this try-on. */
+  person: Person;
 }
 
-function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseImage, onTogglePin, onRemove }: ItemCardProps) {
+function ItemCard({ item, now, pinned, pinsFull, person, onRetry, onCheckAgain, onUseImage, onTogglePin, onRemove }: ItemCardProps) {
   const [picking, setPicking] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const { product } = item;
@@ -233,7 +239,13 @@ function ItemCard({ item, now, pinned, pinsFull, onRetry, onCheckAgain, onUseIma
       )}
       <DecisionSection item={item} />
       {zoomed && item.resultUrl && (
-        <Lightbox src={item.resultUrl} alt={`You wearing ${title} (AI-generated preview)`} mock={item.mode === 'mock'} onClose={() => setZoomed(false)} />
+        <Lightbox
+          src={item.resultUrl}
+          alt={`You wearing ${title} (AI-generated preview)`}
+          mock={item.mode === 'mock'}
+          before={item.personHash === person.personHash ? person.photo : undefined}
+          onClose={() => setZoomed(false)}
+        />
       )}
     </li>
   );

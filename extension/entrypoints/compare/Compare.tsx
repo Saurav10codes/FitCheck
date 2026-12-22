@@ -2,11 +2,12 @@ import type { Verdict } from '@fitcheck/shared/contract';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { DecisionCardView, SourceChip, sourceText } from '@/components/DecisionCardView';
 import { Lightbox } from '@/components/Lightbox';
+import { LogoMark } from '@/components/Logo';
 import { api, ApiError } from '@/lib/api';
 import { fetchCard, fetchVerdict, verdictKey } from '@/lib/cards-flow';
 import { flowDeps } from '@/lib/flow-deps';
 import { displayTitle, formatPrice, storeName } from '@/lib/format';
-import { type RailItem, type Session, storage } from '@/lib/storage';
+import { type Person, type RailItem, type Session, storage } from '@/lib/storage';
 import { needsFreshResultUrl, pollItem } from '@/lib/tryon-flow';
 
 const LETTERS = ['A', 'B', 'C'];
@@ -20,6 +21,7 @@ type VerdictState =
 /** Full-tab, side-by-side view of the pinned try-ons with FitCheck's verdict. */
 export default function Compare() {
   const [session, setSession] = useState<Session>();
+  const [person, setPerson] = useState<Person>();
   const [items, setItems] = useState<RailItem[]>([]);
   const [pins, setPins] = useState<string[]>([]);
   const [verdict, setVerdict] = useState<VerdictState>({ status: 'idle' });
@@ -30,8 +32,14 @@ export default function Compare() {
 
   useEffect(() => {
     const load = async () => {
-      const [nextSession, nextItems, nextPins] = await Promise.all([storage.getSession(), storage.listItems(), storage.getPins()]);
+      const [nextSession, nextItems, nextPins, nextPerson] = await Promise.all([
+        storage.getSession(),
+        storage.listItems(),
+        storage.getPins(),
+        storage.getPerson(),
+      ]);
       setSession(nextSession);
+      setPerson(nextPerson);
       setItems(nextItems);
       setPins(nextPins);
     };
@@ -93,7 +101,10 @@ export default function Compare() {
 
   return (
     <main>
-      <h1>Compare</h1>
+      <h1 className="title">
+        <LogoMark size={26} />
+        Compare
+      </h1>
 
       {pinned.length < 2 ? (
         <p className="empty">Pin 2–3 try-ons in the side panel to compare them.</p>
@@ -148,6 +159,7 @@ export default function Compare() {
           src={zoomed.resultUrl}
           alt={`You wearing ${zoomed.product.title} (AI-generated preview)`}
           mock={zoomed.mode === 'mock'}
+          before={person && zoomed.personHash === person.personHash ? person.photo : undefined}
           onClose={() => setZoomed(undefined)}
         />
       )}

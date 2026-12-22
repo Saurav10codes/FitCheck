@@ -647,3 +647,11 @@ button.zoom {
   font-size: 12px;
   text-decoration: underline;
 }
+
+/* Brand */
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}

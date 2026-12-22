@@ -50,7 +50,7 @@ describe('runTryOn', () => {
   it('uploads the garment only when the API asks, then records the pending job', async () => {
     const { deps, start } = setup([new ApiError(409, 'GARMENT_EXPIRED', 'upload it'), pending]);
     const item = await runTryOn(deps, product);
-    expect(item).toMatchObject({ status: 'pending', jobId: 'job-1', mode: 'mock', imageUrl: product.images[0] });
+    expect(item).toMatchObject({ status: 'pending', jobId: 'job-1', mode: 'mock', imageUrl: product.images[0], personHash: 'a'.repeat(64) });
     expect(deps.fetchGarment).toHaveBeenCalledWith(product.images[0]);
     expect(deps.api.uploadGarment).toHaveBeenCalledWith('fc_token', expect.any(Blob), product.garmentKey, product.title);
     expect(start).toHaveBeenCalledTimes(2);
@@ -79,7 +79,10 @@ describe('runTryOn', () => {
       new ApiError(409, 'GARMENT_EXPIRED', 'again'),
       pending,
     ]);
-    expect((await runTryOn(deps, product)).status).toBe('pending');
+    const item = await runTryOn(deps, product);
+    expect(item.status).toBe('pending');
+    // The item records the photo that actually made it: the re-uploaded one.
+    expect(item.personHash).toBe('b'.repeat(64));
     expect(deps.api.uploadPerson).toHaveBeenCalledTimes(1);
     expect(deps.setPerson).toHaveBeenCalledWith(expect.objectContaining({ personHash: 'b'.repeat(64) }));
     expect(deps.api.uploadGarment).toHaveBeenCalledTimes(1);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Wordmark } from '@/components/Logo';
 import { api } from '@/lib/api';
 import { normalizeToJpeg } from '@/lib/image';
 import { blobToDataUrl, type Session, storage } from '@/lib/storage';
@@ -29,7 +30,9 @@ export function Onboarding({ session, waiting }: { session?: Session; waiting: n
   return (
     <main className="onboarding">
       <header>
-        <h1>FitCheck</h1>
+        <h1>
+          <Wordmark />
+        </h1>
         <p className="muted">Try on across stores, decide in one place.</p>
       </header>
       <ol className="steps" aria-label="Setup steps">

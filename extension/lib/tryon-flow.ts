@@ -61,7 +61,7 @@ export async function runTryOn(deps: FlowDeps, product: Product, imageUrl = prod
       }
     }
     if (!response) throw new ApiError(0, 'INTERNAL_ERROR', 'Could not start the try-on. Try again.');
-    return save(fromResponse(response, deps.now()));
+    return save({ ...fromResponse(response, deps.now()), personHash: person.personHash });
   } catch (error) {
     return save(errorPatch(error));
   }

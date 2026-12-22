@@ -2,6 +2,9 @@ import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import type { Product } from '@/lib/adapters';
 import type { TryOnAck } from '@/lib/messages';
 
+/** The FitCheck mark (assets/icon.svg). */
+const MARK = `<svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#f5c26b"/><path fill="#111" d="M45 24h8.5c2.2 7.2 6.1 10.8 10.5 10.8S72.3 31.2 74.5 24H83l29 18.5-10.5 19-10.5-6.2V102a6 6 0 0 1-6 6H43a6 6 0 0 1-6-6V55.3l-10.5 6.2L16 42.5z"/><path fill="none" stroke="#f5c26b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M48.5 77.5l11.5 11.5 22-25"/></svg>`;
+
 const STYLE = `
   :host { all: initial; }
   .wrap { position: fixed; right: 24px; bottom: 24px; z-index: 2147483647; display: none;
@@ -13,7 +16,7 @@ const STYLE = `
   button:hover { transform: translateY(-1px); }
   button:focus-visible { outline: 3px solid #7c9cff; outline-offset: 2px; }
   button[disabled] { cursor: default; opacity: 0.85; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f5c26b; }
+  .mark { display: block; width: 20px; height: 20px; }
   .note { background: #fff; color: #111; padding: 6px 10px; border-radius: 8px; box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); }
   .note:empty { display: none; }
 `;
@@ -31,7 +34,7 @@ export function mountTryOnButton(
   const shadow = host.attachShadow({ mode: 'closed' });
   shadow.innerHTML = `<style>${STYLE}</style>
     <div class="wrap"><div class="note" role="status"></div>
-    <button type="button"><span class="dot"></span><span class="label">Try on</span></button></div>`;
+    <button type="button">${MARK}<span class="label">Try on</span></button></div>`;
   const wrap = shadow.querySelector<HTMLElement>('.wrap');
   const button = shadow.querySelector('button');
   const label = shadow.querySelector<HTMLElement>('.label');

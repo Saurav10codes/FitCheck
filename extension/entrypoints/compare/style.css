@@ -266,3 +266,11 @@ button.link {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Brand */
+
+h1.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

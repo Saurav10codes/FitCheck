@@ -31,6 +31,8 @@ _Run after extension changes. Mock mode spends no credits._
 | 17 | Click a finished try-on image | It opens full screen with the **AI-generated preview** label. **×**, Esc or a click outside closes it. |
 | 18 | Pin 2–3 items with cards, open **Compare side by side** | Each try-on shows whole, rows (title, price, card lines) line up across columns. **FitCheck's pick** names the item with a one-line reason; **Why** opens the reasons with "B · S2"-style chips. The picked column is outlined and marked **Pick**. Clicking an image opens it full screen. |
 | 19 | At the bottom of the panel, press **Delete my data** and confirm | The panel returns to onboarding. Your try-ons are gone from the panel; on the server, the install, its uploads and its stored images are deleted. |
+| 20 | Look at the toolbar and `chrome://extensions` | FitCheck shows its mark (black T-shirt with a check on gold), not a puzzle piece; the Try on button on store pages carries the same mark. |
+| 21 | Open a finished try-on full screen (made with your current photo) | A before/after slider: it sweeps once, then dragging (or the arrow keys) reveals your photo on the left and the try-on, labelled **AI-generated preview**, on the right. Items made before you changed photo open as a plain image. |
 
 ## Live smoke test (Day 5): spends real credits
 

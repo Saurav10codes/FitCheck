@@ -45,7 +45,7 @@ export default function Home() {
         <ol className="grid gap-4 sm:grid-cols-3">
           {STEPS.map((step, i) => (
             <li key={step.title} className="grid content-start gap-2 rounded-2xl border border-line bg-white p-5">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm font-bold text-white">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-sm font-bold text-ink">
                 {i + 1}
               </span>
               <h3 className="font-semibold">{step.title}</h3>

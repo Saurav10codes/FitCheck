@@ -32,6 +32,7 @@ FitCheck is a HackTheFashion Global'26 entry (Try-On Commerce track). It brings 
 | Card model | Groq `qwen/qwen3.8-27b` (switched from Claude on Dec 20 at the owner's request): image input plus strict JSON-schema output. |
 | Assumption | Sized for one developer. More people means polish lands earlier, not more features. |
 | Any-site fallback | **Deferred to a stretch slot** (decided Dec 20): the four stores are the demo. Revisit on Day 8+ only if everything else is polished; it needs per-site permission prompts. |
+| Polish (Dec 22) | Brand pass (FitCheck mark: a T-shirt with a check, on the gold accent; wordmark; favicon) and a before/after slider in the full-screen view. A **mobile app was declined**: mobile browsers can't run the extension, shopping apps can't be read, judges can't easily install one, and it would take 3–4 of the 9 days. Mobile goes on the roadmap slide ("share to FitCheck from shopping apps"). |
 
 ## 1. Pitch and 5-second hook
 

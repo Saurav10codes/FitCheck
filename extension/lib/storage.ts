@@ -33,6 +33,8 @@ export interface RailItem {
   message?: string;
   /** The shopper has seen this result in the panel (drives the toolbar badge). */
   seen?: boolean;
+  /** Which photo made the try-on: the before/after slider shows only when it is still the current photo. */
+  personHash?: string;
   /** The Decision Card: about the product, so it survives re-running the try-on. */
   card?: DecisionCard;
   /** The card couldn't be written (not retried automatically). */
