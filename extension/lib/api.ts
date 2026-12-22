@@ -16,6 +16,7 @@ import {
   type VerdictRequest,
 } from '@fitcheck/shared/contract';
 import { API_BASE_URL } from './config';
+import { resetUnknownInstall } from './reset';
 
 export class ApiError extends Error {
   constructor(
@@ -28,6 +29,9 @@ export class ApiError extends Error {
     super(message);
   }
 }
+
+/** The server doesn't know this install any more; local data has been reset, so don't save anything for it. */
+export const isUnknownInstall = (error: unknown) => error instanceof ApiError && error.code === 'UNAUTHORIZED';
 
 const NETWORK_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 700;
@@ -65,6 +69,7 @@ async function request<T>(path: string, { token, json, form, method }: RequestOp
     throw new ApiError(res.status, 'NETWORK', `${API_BASE_URL} isn't the FitCheck API (HTTP ${res.status}). Is pnpm dev:web running?`);
   }
   if (!res.ok) {
+    if (token && data?.code === 'UNAUTHORIZED') await resetUnknownInstall(token);
     const retryAfter = Number(res.headers.get('retry-after')) || undefined;
     throw new ApiError(res.status, data?.code ?? 'INTERNAL_ERROR', data?.error ?? `Request failed (HTTP ${res.status}).`, retryAfter);
   }

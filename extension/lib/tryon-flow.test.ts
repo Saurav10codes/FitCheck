@@ -100,6 +100,12 @@ describe('runTryOn', () => {
     expect(await runTryOn(deps, product)).toMatchObject({ status: 'error', errorCode: 'GARMENT_REJECTED' });
   });
 
+  it('saves no error when the server no longer knows the install (this device was just reset)', async () => {
+    const { deps, saved } = setup([new ApiError(401, 'UNAUTHORIZED', 'Missing or unknown install token.')]);
+    await runTryOn(deps, product);
+    expect(saved.some((item) => item.status === 'error')).toBe(false);
+  });
+
   it('saves a preparing state before any network call', async () => {
     const { deps, saved } = setup([pending]);
     await runTryOn(deps, product);

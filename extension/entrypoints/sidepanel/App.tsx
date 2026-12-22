@@ -1,9 +1,10 @@
 import type { MeResponse } from '@fitcheck/shared/contract';
 import { useEffect, useRef, useState } from 'react';
-import { api } from '@/lib/api';
-import { BACKGROUND_POLL_ALARM, refreshBadge, startBackgroundPolling } from '@/lib/badge';
+import { api, isUnknownInstall } from '@/lib/api';
+import { refreshBadge, startBackgroundPolling } from '@/lib/badge';
 import { fetchCard } from '@/lib/cards-flow';
 import { flowDeps } from '@/lib/flow-deps';
+import { resetLocalData } from '@/lib/reset';
 import { MAX_PINS, type Person, type RailItem, type Session, storage } from '@/lib/storage';
 import { needsFreshResultUrl, pollItem, runTryOn } from '@/lib/tryon-flow';
 import { Onboarding } from './Onboarding';
@@ -156,12 +157,13 @@ export default function App() {
         try {
           await api.deleteMe(session.token);
         } catch (error) {
-          window.alert(`Couldn't delete your data: ${error instanceof Error ? error.message : String(error)}`);
-          return;
+          // Unknown install: the server holds nothing for it, so only this browser's copy is left to clear.
+          if (!isUnknownInstall(error)) {
+            window.alert(`Couldn't delete your data: ${error instanceof Error ? error.message : String(error)}`);
+            return;
+          }
         }
-        await browser.alarms.clear(BACKGROUND_POLL_ALARM);
-        await browser.storage.local.clear();
-        await refreshBadge();
+        await resetLocalData();
       }}
       onRedeem={async (code) => {
         const { liveRemaining } = await api.redeem(session.token, code);

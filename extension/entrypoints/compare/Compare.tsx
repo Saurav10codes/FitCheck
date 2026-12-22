@@ -1,6 +1,6 @@
 import type { Verdict } from '@fitcheck/shared/contract';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { DecisionCardView, SourceChip, sourceText } from '@/components/DecisionCardView';
+import { DecisionCardView } from '@/components/DecisionCardView';
 import { Lightbox } from '@/components/Lightbox';
 import { LogoMark } from '@/components/Logo';
 import { api, ApiError } from '@/lib/api';
@@ -131,7 +131,7 @@ export default function Compare() {
                 </p>
                 <div className="card-cell">
                   {item.card ? (
-                    <DecisionCardView card={{ ...item.card, unknowns: [] }} snippets={item.product.snippets} />
+                    <DecisionCardView card={{ ...item.card, unknowns: [] }} />
                   ) : (
                     <p className="muted">{item.cardFailed ? 'No decision card' : 'Reading the page…'}</p>
                   )}
@@ -186,12 +186,6 @@ function VerdictBox({ state, items }: { state: VerdictState; items: RailItem[] }
   const { verdict } = state;
   const pickIndex = items.findIndex((item) => item.garmentKey === verdict.pick);
   const pick = items[pickIndex];
-  // "B:S2" → item B, source S2; the chip shows the exact page text on hover.
-  const chip = (ref: string) => {
-    const [letter = '', source = ''] = ref.split(':');
-    const item = items[LETTERS.indexOf(letter)];
-    return <SourceChip key={ref} label={`${letter} · ${source}`} title={sourceText(source, item?.product.snippets)} />;
-  };
   return (
     <section className="verdict">
       <p className="pick-line">
@@ -212,9 +206,7 @@ function VerdictBox({ state, items }: { state: VerdictState; items: RailItem[] }
           <summary>Why</summary>
           <ul>
             {verdict.reasons.map((reason, i) => (
-              <li key={i}>
-                {reason.text} {reason.sources.map(chip)}
-              </li>
+              <li key={i}>{reason.text}</li>
             ))}
           </ul>
         </details>

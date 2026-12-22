@@ -308,7 +308,7 @@ function DecisionSection({ item }: { item: RailItem }) {
         <summary>
           <strong>Decision card</strong> · {item.card.summary}
         </summary>
-        <DecisionCardView card={item.card} snippets={item.product.snippets} />
+        <DecisionCardView card={item.card} />
       </details>
     );
   }

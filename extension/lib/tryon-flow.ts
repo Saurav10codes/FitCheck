@@ -1,6 +1,6 @@
 import type { TryOnResponse } from '@fitcheck/shared/contract';
 import { garmentKeyFor, type Product } from './adapters';
-import { type Api, ApiError } from './api';
+import { type Api, ApiError, isUnknownInstall } from './api';
 import type { Person, RailItem, Session } from './storage';
 
 /** Stop auto-polling after this long; the item offers "Check again". */
@@ -63,6 +63,7 @@ export async function runTryOn(deps: FlowDeps, product: Product, imageUrl = prod
     if (!response) throw new ApiError(0, 'INTERNAL_ERROR', 'Could not start the try-on. Try again.');
     return save({ ...fromResponse(response, deps.now()), personHash: person.personHash });
   } catch (error) {
+    if (isUnknownInstall(error)) return item;
     return save(errorPatch(error));
   }
 }
@@ -83,6 +84,7 @@ export async function pollItem(deps: Pick<FlowDeps, 'api' | 'getSession' | 'save
   } catch (error) {
     // A network blip while polling: keep the item pending and try on the next tick.
     if (error instanceof ApiError && error.code === 'NETWORK') return item;
+    if (isUnknownInstall(error)) return item;
     const failed: RailItem = { ...item, ...errorPatch(error) };
     await deps.saveItem(failed);
     return failed;

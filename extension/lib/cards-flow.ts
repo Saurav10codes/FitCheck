@@ -1,5 +1,5 @@
 import type { Verdict } from '@fitcheck/shared/contract';
-import { type Api, ApiError } from './api';
+import { type Api, ApiError, isUnknownInstall } from './api';
 import { type RailItem, type Session, storage } from './storage';
 
 export interface CardResult {
@@ -27,6 +27,7 @@ export async function fetchCard(api: Pick<Api, 'card'>, session: Session, item: 
     if (error instanceof ApiError && (error.code === 'RATE_LIMITED' || error.code === 'NETWORK')) {
       return { retryAfterSeconds: error.retryAfterSeconds ?? 15 };
     }
+    if (isUnknownInstall(error)) return {};
     const latest = (await storage.getItem(item.garmentKey)) ?? item;
     await storage.saveItem({ ...latest, cardFailed: true });
     return {};
