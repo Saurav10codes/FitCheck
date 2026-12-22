@@ -73,6 +73,7 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRede
               pinned={pins.includes(item.garmentKey)}
               pinsFull={pins.length >= MAX_PINS}
               person={person}
+              onChangePhoto={onChangePhoto}
               {...actions}
             />
           ))}
@@ -128,7 +129,11 @@ function AccessCode({ onRedeem }: Pick<RailProps, 'onRedeem'>) {
   );
 }
 
-interface ItemCardProps extends Pick<RailProps, 'onRetry' | 'onCheckAgain' | 'onUseImage' | 'onTogglePin' | 'onRemove'> {
+/** Errors about the garment image: another photo of the item may work where retrying won't. */
+const GARMENT_ERRORS = new Set(['GARMENT_REJECTED', 'IMAGE_REJECTED', 'UNSUPPORTED_IMAGE', 'IMAGE_TOO_LARGE']);
+
+interface ItemCardProps
+  extends Pick<RailProps, 'onRetry' | 'onCheckAgain' | 'onUseImage' | 'onTogglePin' | 'onRemove' | 'onChangePhoto'> {
   item: RailItem;
   now: number;
   pinned: boolean;
@@ -137,7 +142,8 @@ interface ItemCardProps extends Pick<RailProps, 'onRetry' | 'onCheckAgain' | 'on
   person: Person;
 }
 
-function ItemCard({ item, now, pinned, pinsFull, person, onRetry, onCheckAgain, onUseImage, onTogglePin, onRemove }: ItemCardProps) {
+function ItemCard(props: ItemCardProps) {
+  const { item, now, pinned, pinsFull, person, onRetry, onCheckAgain, onUseImage, onTogglePin, onRemove, onChangePhoto } = props;
   const [picking, setPicking] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const { product } = item;
@@ -193,10 +199,21 @@ function ItemCard({ item, now, pinned, pinsFull, person, onRetry, onCheckAgain, 
           </button>
         )}
         {broken &&
+          // The one next step that can work for this error.
           (item.errorCode === 'TIMEOUT' ? (
             <button type="button" onClick={() => onCheckAgain(item)}>
               Check again
             </button>
+          ) : item.errorCode === 'PERSON_PHOTO_REJECTED' ? (
+            <button type="button" onClick={onChangePhoto}>
+              Change photo
+            </button>
+          ) : GARMENT_ERRORS.has(item.errorCode ?? '') ? (
+            product.images.length > 1 && (
+              <button type="button" onClick={() => setPicking(true)}>
+                Pick another photo
+              </button>
+            )
           ) : (
             <button type="button" onClick={() => onRetry(item)}>
               Retry
@@ -274,7 +291,8 @@ function StatusLine({ item }: { item: RailItem }) {
       return (
         <p className="status error" role="alert">
           {item.message ?? "Couldn't render this item."}
-          {item.errorCode === 'QUOTA_EXCEEDED' && ' Enter an access code at the bottom of this panel.'}
+          {(item.errorCode === 'QUOTA_EXCEEDED' || item.errorCode === 'DEMO_MODE') &&
+            ' Have an access code? Enter it at the bottom of this panel.'}
         </p>
       );
   }

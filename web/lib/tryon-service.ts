@@ -296,7 +296,7 @@ function toApiError(error: ClothsyFailure): ApiError {
     case 'GARMENT_REJECTED':
       return new ApiError(422, 'GARMENT_REJECTED', "This item can't be tried on. Try another photo of it.");
     case 'IMAGE_REJECTED':
-      return new ApiError(422, 'IMAGE_REJECTED', 'Clothsy rejected one of the images.');
+      return new ApiError(422, 'IMAGE_REJECTED', "This photo of the item couldn't be used. Try another photo of it.");
     case 'UNSUPPORTED_IMAGE':
       return new ApiError(400, 'UNSUPPORTED_IMAGE', 'Send a JPEG or PNG image.');
     case 'IMAGE_TOO_LARGE':

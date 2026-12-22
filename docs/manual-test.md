@@ -34,6 +34,7 @@ _Run after extension changes. Mock mode spends no credits._
 | 20 | Look at the toolbar and `chrome://extensions` | FitCheck shows its mark (black T-shirt with a check on gold), not a puzzle piece; the Try on button on store pages carries the same mark. |
 | 21 | Open a finished try-on full screen (made with your current photo) | A before/after slider: it sweeps once, then dragging (or the arrow keys) reveals your photo on the left and the try-on, labelled **AI-generated preview**, on the right. Items made before you changed photo open as a plain image. |
 | 22 | Set up FitCheck, then in Supabase's Table Editor delete your row in `installs` (the server forgets you). Press **Try on** on a product | The panel goes straight back to setup (consent, then photo) with no error. **Delete my data** pressed in that state also clears this browser instead of failing. |
+| 23 | With an item still rendering, open a finished try-on full screen with the keyboard (Tab to it, Enter). Press the arrow keys for a few seconds, then Tab, then Escape | The arrow keys keep moving the slider (focus isn't pulled away each second); Tab moves only between the slider and ×; Escape closes and focus returns to the image you opened. |
 
 ## Live smoke test (Day 5): spends real credits
 
