@@ -35,11 +35,11 @@
   background: #9ca3af;
 }
 
-.dc-signal.plus .dc-mark {
+.dc-signal[data-tone='plus'] .dc-mark {
   background: #15803d;
 }
 
-.dc-signal.watch .dc-mark {
+.dc-signal[data-tone='watch'] .dc-mark {
   background: #b45309;
 }
 

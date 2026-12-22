@@ -25,7 +25,7 @@ export function DecisionCardView({ card, snippets }: { card: DecisionCard; snipp
       {card.model === 'mock' && <p className="dc-mock">Mock card: no model was called.</p>}
       <ul className="dc-signals">
         {card.signals.map((signal, i) => (
-          <li key={i} className={`dc-signal ${signal.tone}`}>
+          <li key={i} className="dc-signal" data-tone={signal.tone}>
             <span className="dc-mark" title={TONE_LABEL[signal.tone]} aria-label={TONE_LABEL[signal.tone]}>
               {TONE_MARK[signal.tone]}
             </span>
