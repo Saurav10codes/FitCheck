@@ -78,8 +78,9 @@ export interface TryOnStore {
   finishJob(jobId: string, outcome: JobOutcome): Promise<Job>;
 
   /**
-   * Delete my data: the install with its uploads, jobs and redemptions, its stored garment photos,
-   * and the try-on results and cache rows for its photos. Decision Cards are about products, not people.
+   * Delete my data: the install with its uploads, jobs and redemptions, its stored garment photos, and
+   * everything made from its photos on any install (results, cache, jobs, photo uploads), since a
+   * reinstall reuses the same photo. Decision Cards are about products, not people.
    */
   deleteInstallData(installId: string): Promise<void>;
 

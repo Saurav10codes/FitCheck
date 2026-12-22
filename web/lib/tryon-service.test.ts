@@ -249,6 +249,29 @@ describe('TryOnService', () => {
     expect(memory.installs.has(otherInstall.id)).toBe(true);
   });
 
+  it('deletes everything made from the same photo on other installs too (a reinstall reuses the photo)', async () => {
+    const { service, install, request, advance } = await setup({ mode: 'live', liveQuota: 2 });
+    const first = await service.startTryOn(install, request);
+    advance(10_000);
+    await service.getTryOn(install, first.jobId);
+
+    // The same shopper reinstalls the extension: a new install, the same photo.
+    const reinstall = await service.createInstall();
+    const second = await service.authenticate(
+      new Request('http://test/api', { headers: { authorization: `Bearer ${reinstall.token}` } }),
+    );
+    await service.uploadPerson(second, PERSON);
+    await service.uploadGarment(second, GARMENT, { garmentKey: GARMENT_KEY, title: 'Jacket' });
+    const fromCache = await service.startTryOn(second, request);
+    expect(fromCache.cached).toBe(true);
+
+    await service.deleteInstall(second);
+
+    // Nothing made from that photo survives on the first install: no try-on pointing at a deleted file.
+    await expect(service.getTryOn(install, first.jobId)).rejects.toMatchObject({ status: 404 });
+    await expect(service.startTryOn(install, request)).rejects.toMatchObject({ status: 409, code: 'PERSON_EXPIRED' });
+  });
+
   it('rejects requests without a valid install token', async () => {
     const { service } = await setup();
     const request = new Request('http://test/api', { headers: { authorization: 'Bearer fc_nope' } });

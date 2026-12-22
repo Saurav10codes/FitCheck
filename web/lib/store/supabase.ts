@@ -206,8 +206,14 @@ export function createSupabaseStore(url: string, secretKey: string): TryOnStore 
         const { error: removeError } = await bucket.remove(paths);
         if (removeError) throw new Error(`Storage remove failed: ${removeError.message}`);
       }
-      if (hashes.length) check(null, (await db.from('tryon_cache').delete().in('person_hash', hashes)).error);
-      // Uploads, jobs and redemptions cascade from the install.
+      if (hashes.length) {
+        // Everything made from these photos goes, on any install (a reinstall reuses the same photo),
+        // so no try-on is left pointing at a deleted result.
+        check(null, (await db.from('tryon_cache').delete().in('person_hash', hashes)).error);
+        check(null, (await db.from('tryon_jobs').delete().in('person_hash', hashes)).error);
+        check(null, (await db.from('person_images').delete().in('person_hash', hashes)).error);
+      }
+      // This install's remaining rows (garment uploads, redemptions) cascade from it.
       check(null, (await db.from('installs').delete().eq('id', installId)).error);
     },
 
