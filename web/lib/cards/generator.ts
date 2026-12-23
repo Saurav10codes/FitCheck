@@ -11,7 +11,7 @@ import { GroqError, groqJson } from './groq';
 import { LETTERS, rawCard, rawVerdict, validateCard, validateVerdict } from './validate';
 
 /** Bump when the prompts or schemas change: cached cards from older prompts are not reused. */
-export const PROMPT_VERSION = 'card-v2';
+export const PROMPT_VERSION = 'card-v3';
 
 export interface CardInput extends CardRequest {
   /** The garment photo (never the shopper or a try-on result). */
@@ -69,6 +69,8 @@ The try-ons are AI previews, so true fit can't be judged from them. Use only the
 - Pick the item with the strongest evidence for buying it (fabric, fit notes, care, returns, price, versatility), or "none" if the evidence doesn't favour one.
 - Every reason cites card sources as "<letter>:<source>", e.g. "B:S2" or "A:${IMAGE_SOURCE}". Cite only sources that appear in that item's card, and only the source that states the fact.
 - When a card doesn't mention something (lining, returns, fabric), call it "not stated"; never claim the item lacks it.
+- Repeat what the cards state; don't infer qualities from it. Never claim durability, warmth, weather resistance, comfort, quality or value unless a card says so in those words. A fact both cards state favours neither.
+- Name items by a short form of their title ("the bomber jacket"), never "Item A" or a bare letter. Letters belong only in sources.
 - tradeoffs: what the shopper gives up with the pick, and which items pair well together if the cards' colour and style signals show it.
 - No scores or percentages. Headline at most 15 words; 2 to 4 reasons of at most 25 words each.`;
 
