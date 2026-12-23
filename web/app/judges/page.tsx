@@ -29,7 +29,7 @@ export default function Judges() {
           <li>Tick the three consent boxes, then add a full-length photo of yourself.</li>
           <li>
             At the bottom of the panel, open <strong>Have an access code?</strong> and enter the code. The header shows{" "}
-            <strong>Live · 3 left</strong>.
+            <strong>3 uses left</strong>.
           </li>
         </ol>
       </section>
@@ -39,8 +39,8 @@ export default function Judges() {
         <ol className="grid list-decimal gap-2 pl-5 text-[15px]">
           <li>Press Try on for products at two or three different stores, and keep browsing while they render.</li>
           <li>
-            Open a finished item&apos;s <strong>Decision card</strong>. Hover a source chip (S2) to see the page text it
-            cites.
+            Open a finished item&apos;s <strong>Decision card</strong>: what its product page says in favour, what to
+            watch for, and what the page leaves out.
           </li>
           <li>
             <strong>Pin</strong> two or three try-ons and press <strong>Compare</strong>: they appear side by side

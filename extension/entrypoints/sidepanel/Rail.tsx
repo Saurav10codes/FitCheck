@@ -55,7 +55,7 @@ export function Rail({ items, pins, person, me, onCompare, onChangePhoto, onRede
         )}
         {me?.mode === 'live' && (
           <span className="chip live" title="Live try-ons this install can still start">
-            Live · {me.liveRemaining} left
+            {me.liveRemaining} uses left
           </span>
         )}
       </header>

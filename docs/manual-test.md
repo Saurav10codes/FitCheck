@@ -44,7 +44,7 @@ Budget: **4 credits**, one try-on per store. The owner access code in `web/.env.
 2. Start the API in live mode: `CLOTHSY_MODE=live pnpm dev:web`.
 3. `pnpm --filter extension build`, reload FitCheck in `chrome://extensions` (version **0.5.0**), reload the store tabs.
 4. In the panel, **Remove** the old mock cards (a second **Try on** on a product that already has a card is ignored).
-5. Open **Have an access code?** at the bottom of the panel and enter the owner code. The header shows **Live · 4 left**.
+5. Open **Have an access code?** at the bottom of the panel and enter the owner code. The header shows how many **uses left** the code gave you.
 6. On one product page per store (Zara, H&M, Myntra, Uniqlo), press **Try on** once and wait for the result (Clothsy says most finish in under 30 s). Don't press **Retry** or **Other photos** during the test.
 7. Afterwards: `pnpm --filter web latency` (timings per store) and `pnpm --filter web check:clothsy` (should show 16 credits left).
 

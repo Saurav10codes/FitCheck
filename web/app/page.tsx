@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     title: "See what the pages say",
-    body: "Each item gets a decision card that cites its product page: fabric, fit notes, returns, price. FitCheck then picks one, or says the pages don't give enough to pick.",
+    body: "Each item gets a decision card drawn only from its product page: fabric, fit notes, returns, price. FitCheck then picks one, or says the pages don't give enough to pick.",
   },
 ];
 

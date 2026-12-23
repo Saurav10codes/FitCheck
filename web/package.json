@@ -11,7 +11,8 @@
     "test": "vitest run",
     "check:clothsy": "node scripts/check-clothsy.mjs",
     "e2e:mock": "node scripts/e2e-mock.mjs",
-    "latency": "node scripts/latency-report.mjs"
+    "latency": "node scripts/latency-report.mjs",
+    "export:demo": "node scripts/export-demo.mjs"
   },
   "dependencies": {
     "@fitcheck/shared": "workspace:*",
