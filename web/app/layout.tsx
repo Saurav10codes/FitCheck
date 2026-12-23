@@ -32,6 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             FitCheck
           </Link>
           <nav className="flex gap-5 text-sm text-muted">
+            <Link href="/demo" className="hover:text-ink">
+              Demo
+            </Link>
             <Link href="/judges" className="hover:text-ink">
               Judges
             </Link>

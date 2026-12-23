@@ -1,6 +1,95 @@
 {
-  "recordedAt": "",
-  "person": "",
-  "items": [],
-  "compare": { "keys": [], "pick": null, "headline": "", "reasons": [] }
+  "recordedAt": "2026-12-24",
+  "person": "/demo/person.jpg",
+  "items": [
+    {
+      "key": "zara:00155751:717",
+      "store": "Zara",
+      "title": "Regular fit leather effect overshirt",
+      "price": null,
+      "url": "https://www.zara.com/in/en/regular-fit-leather-effect-overshirt-p00155751.html?v1=605269342&v2=1885841",
+      "image": "/demo/1-zara.jpg",
+      "latencyMs": 14529,
+      "card": {
+        "summary": "A regular fit, 100% polyester overshirt with a leather effect, featuring a front zip and hidden snap cuffs.",
+        "signals": [
+          {
+            "text": "Regular fit with a standard collar and front zip fastening.",
+            "tone": "neutral"
+          },
+          {
+            "text": "Long sleeves feature hidden snap button cuffs for a clean look.",
+            "tone": "plus"
+          },
+          {
+            "text": "Includes welt hip pockets and irregular edges for a rugged aesthetic.",
+            "tone": "neutral"
+          },
+          {
+            "text": "Made from 100% polyester, mimicking a leather effect.",
+            "tone": "watch"
+          },
+          {
+            "text": "Shown in a dark brown shade with a smooth, matte finish.",
+            "tone": "neutral"
+          }
+        ],
+        "unknowns": [
+          "Care instructions",
+          "Specific weight or thickness of the fabric"
+        ]
+      }
+    },
+    {
+      "key": "zara:00993800:800",
+      "store": "Zara",
+      "title": "Reversible faux fur bomber jacket",
+      "price": null,
+      "url": "https://www.zara.com/in/en/reversible-faux-fur-bomber-jacket-p00993800.html?v1=605316239&v2=1885841",
+      "image": "/demo/2-zara.jpg",
+      "latencyMs": 15255,
+      "card": {
+        "summary": "A reversible black bomber jacket featuring a faux fur collar, relaxed fit, and technical fabric construction.",
+        "signals": [
+          {
+            "text": "Reversible design with a technical fabric and faux fur exterior.",
+            "tone": "plus"
+          },
+          {
+            "text": "Relaxed fit with a hoodie collar and two-way zip-up front.",
+            "tone": "neutral"
+          },
+          {
+            "text": "Made from 100% polyamide, 100% polyester, and 98% polyester.",
+            "tone": "neutral"
+          },
+          {
+            "text": "Includes hip pockets and elastic ribbed trims at the cuffs and hem.",
+            "tone": "neutral"
+          },
+          {
+            "text": "Black bomber jacket with a plush faux fur collar and hood.",
+            "tone": "neutral"
+          }
+        ],
+        "unknowns": [
+          "Specific care instructions",
+          "Origin of manufacture"
+        ]
+      }
+    }
+  ],
+  "compare": {
+    "keys": [
+      "zara:00155751:717",
+      "zara:00993800:800"
+    ],
+    "pick": "zara:00993800:800",
+    "headline": "The faux fur bomber offers more versatility",
+    "reasons": [
+      "Reversible design provides two distinct looks in one jacket.",
+      "Technical fabric construction is explicitly stated for the bomber.",
+      "The overshirt is 100% polyester with a leather effect."
+    ]
+  }
 }

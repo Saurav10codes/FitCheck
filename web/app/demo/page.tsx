@@ -17,6 +17,7 @@ export default function DemoPage() {
 
   const compared = compare.keys.flatMap((key) => items.find((item) => item.key === key) ?? []);
   const pick = compared.find((item) => item.key === compare.pick);
+  const stores = [...new Set(items.map((item) => item.store))].join(", ");
   const date = new Date(recordedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
@@ -25,7 +26,7 @@ export default function DemoPage() {
         <header className="grid gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">See FitCheck without installing it</h1>
           <p className="max-w-xl text-muted">
-            Real Clothsy try-ons, made with the extension on the stores&apos; own product pages and recorded on {date}.
+            Real Clothsy try-ons, made with the extension on {stores} product pages and recorded on {date}.
             The shopper isn&apos;t a real person: their photo is AI-generated.
           </p>
         </header>

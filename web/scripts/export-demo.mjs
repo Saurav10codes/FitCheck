@@ -52,7 +52,7 @@ await writeFile(`${IMAGES}/person.jpg`, Buffer.from(person.photo.split(',')[1], 
 for (const { name, bytes } of images) await writeFile(`${IMAGES}/${name}`, bytes);
 
 const demo = {
-  recordedAt: new Date(usable.at(-1).addedAt).toISOString().slice(0, 10),
+  recordedAt: new Date(usable.at(-1).addedAt).toLocaleDateString('en-CA'),
   person: '/demo/person.jpg',
   items: usable.map((item, i) => ({
     key: item.garmentKey,

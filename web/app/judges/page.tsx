@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { STORES } from "@/lib/site";
 import { InstallSteps } from "../install-steps";
 
@@ -11,7 +12,11 @@ export default function Judges() {
         <h1 className="text-3xl font-semibold tracking-tight">For judges</h1>
         <p className="text-muted">
           About five minutes in Chrome on a computer. You need the access code from our Devpost submission&apos;s
-          testing instructions.
+          testing instructions. No time to install?{" "}
+          <Link href="/demo" className="font-semibold text-ink underline underline-offset-2">
+            See the recorded demo
+          </Link>
+          .
         </p>
       </header>
 

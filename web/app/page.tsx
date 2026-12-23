@@ -34,8 +34,8 @@ export default function Home() {
           <a href="#install" className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white">
             Get the extension
           </a>
-          <Link href="/judges" className="rounded-full border border-ink px-5 py-2.5 font-semibold">
-            Judging FitCheck?
+          <Link href="/demo" className="rounded-full border border-ink px-5 py-2.5 font-semibold">
+            See the demo
           </Link>
         </div>
       </section>

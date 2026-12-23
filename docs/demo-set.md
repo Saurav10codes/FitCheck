@@ -43,4 +43,6 @@ Within the hour (image links expire):
 pnpm --filter web export:demo ~/Downloads/fitcheck-demo.json
 ```
 
-Check every image on http://localhost:3210/demo, set `CLOTHSY_MODE=mock` again, then commit `web/public/demo` and `web/app/demo/demo.json`. Until then `/demo` is a 404 and nothing links to it.
+Check every image on http://localhost:3210/demo, set `CLOTHSY_MODE=mock` again, then commit `web/public/demo` and `web/app/demo/demo.json`. 
+
+**Result (Dec 24):** kept at two Zara jackets, by choice. 12 credits left. The verdict was regenerated from the same cards with prompt `card-v3`, because the first one claimed things neither page states.
