@@ -1,14 +1,15 @@
 import { defineConfig } from 'wxt';
 
-// Day-1 spike build: wildcard subdomains let the spikes discover each store's real image
-// hosts. Narrow these to the confirmed hosts before building the release zip (docs/PLAN.md §9).
+// The store pages and image servers confirmed in docs/day1-spikes.md. Nothing broader.
 const STORE_AND_CDN_HOSTS = [
-  'https://*.zara.com/*',
-  'https://*.zara.net/*',
-  'https://*.hm.com/*',
-  'https://*.myntra.com/*',
-  'https://*.myntassets.com/*',
-  'https://*.uniqlo.com/*',
+  'https://www.zara.com/*',
+  'https://static.zara.net/*',
+  'https://www2.hm.com/*',
+  'https://image.hm.com/*',
+  'https://www.myntra.com/*',
+  'https://assets.myntassets.com/*',
+  'https://www.uniqlo.com/*',
+  'https://image.uniqlo.com/*',
 ];
 
 // Same value as lib/config.ts (which reads it at build time through import.meta.env).

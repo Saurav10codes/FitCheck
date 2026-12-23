@@ -41,4 +41,4 @@ _Day 7 (Dec 26 target). The backend runs locally until this is done. Nothing her
 1. Build against the deployed API: `WXT_API_BASE_URL=https://<app>.vercel.app pnpm --filter extension zip`. The manifest's host permission and the API calls both use that address.
 2. Rename `extension/.output/extension-<version>-chrome.zip` to `fitcheck-extension.zip` and attach it to a GitHub release (the site links to `releases/latest`).
 3. Load the zip in a clean Chrome profile and run the manual checklist (`docs/manual-test.md`) against the deployed API.
-4. Before the final release: narrow the wildcard host permissions to the confirmed hosts (`docs/day1-spikes.md`, Results).
+4. Run `pnpm --filter extension build` afterwards: `zip` leaves the unpacked build pointing at the deployed API, which spends live credits.

@@ -5,7 +5,7 @@ import { mountTryOnButton } from './try-on-button';
 
 export default defineContentScript({
   // Wildcard subdomains cover every regional site; narrowed before the release zip (docs/PLAN.md §9).
-  matches: ['https://*.zara.com/*', 'https://*.hm.com/*', 'https://*.myntra.com/*', 'https://*.uniqlo.com/*'],
+  matches: ['https://www.zara.com/*', 'https://www2.hm.com/*', 'https://www.myntra.com/*', 'https://www.uniqlo.com/*'],
   main(ctx) {
     const detect = () => detectProduct(document, location.href);
     // At click time, also read the page facts the Decision Card will cite.
